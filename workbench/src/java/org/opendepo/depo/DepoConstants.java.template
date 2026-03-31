@@ -1,0 +1,202 @@
+/*
+ * Copyright 2003-2006 ControlTier Software, Inc. (http://www.controltier.com)
+ * All Rights Reserved.
+ *
+ * Licensed under the Open Software License, Version 2.1 (the "License"); you may
+ * not use this file except in compliance with the License. You may obtain
+ * a copy of the License at:
+ *
+ * http://www.controltier.com/OSL21.html
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES, either express or implied.
+ * See the License for the specific language governing
+ * permissions and limitations under the License.
+ *
+ * More information on this software can be found at: http://open.controltier.com
+ *
+ */
+
+//
+// $Id: DepoConstants.java.template 10188 2010-07-08 20:09:32Z gschueler $
+//
+
+package org.opendepo.depo;
+
+import com.controltier.shared.SharedConstants;
+import org.opendepo.services.property.PropertyFacility;
+
+
+/**
+ * Manifest constants for this application.
+ */
+
+public final class DepoConstants {
+
+    // obtained at compile time
+    public static final String DEPO_VERSION = "@depo.version@";
+    public static final String DEPO_BUILDNUMBER = "@depo.buildNumber@";
+
+    public static final String OS_FONT_PATH = PropertyFacility.instance().get("os.font.path");
+
+    // public static final String DEPO_BOOTSTRAP = "bootstrap.properties";
+    public static final String DEPO_BOOTSTRAP = PropertyFacility.instance().get("rdb.properties");
+    // currently reserved as http://www.opendepo.org
+    public static final String CLIENT_NAMESPACE = PropertyFacility.instance().get("local.model.ns.prefix");
+
+    /** Client integration CTL_BASE value */
+    public static final String INT_CTL_BASE = PropertyFacility.instance().get("ctl.base");
+
+    /** Client integration for CTL enabled */
+    public static final boolean INT_CTL_ENABLED = "true".equals(PropertyFacility.instance().get("ctl.integration.enabled"));
+
+    /** Format of the Nodes metadata file, either properties or projectxml */
+    public static String NODES_FILE_FORMAT = PropertyFacility.instance().get("ctl.nodes.file.format");
+
+    /**
+     * Deleted version histories retainment option.
+     */
+    public static final String DELETED_VERS_HIST_OPTION = PropertyFacility.instance().get("app.history.deleted.retainment");
+    /**
+     * Modified version histories retainment option.
+     */
+    public static final String MODIFIED_VERS_HIST_OPTION = PropertyFacility.instance().get("app.history.modified.retainment");
+
+    /**
+     * The default URL for the DepOnt ontlogy namespace
+     */
+    public static final String DEPONT_URI = PropertyFacility.instance().get("ontology.depo.ns.url");
+    public static final String DEPONT_NS_PREFIX = PropertyFacility.instance().get("ontology.depo.ns.prefix");
+
+    public static final String PROTEGE_NS_PREFIX = PropertyFacility.instance().get("ontology.protege.ns.prefix");
+    public static final String PROTEGE_NS_URI = PropertyFacility.instance().get("ontology.protege.ns.url");
+
+    public static final String RDF_NS_PREFIX = PropertyFacility.instance().get("ontology.rdf.ns.prefix");
+    public static final String RDF_NS_URI = PropertyFacility.instance().get("ontology.rdf.ns.prefix");
+
+    public static final String RDFS_NS_PREFIX = PropertyFacility.instance().get("ontology.rdfs.ns.prefix");
+    public static final String RDFS_NS_URI = PropertyFacility.instance().get("ontology.rdfs.ns.prefix");
+
+
+    public static final String RDF_EXPORT_CONTENT_INSTANCES = "instances";
+    public static final String RDF_EXPORT_CONTENT_TYPES = "types";
+    public static final String RDF_EXPORT_CONTENT_COMBINED = "combined";
+    public static final String RDF_EXPORT_FORMAT_RDFXML = "RDF/XML-ABBREV";
+    public static final String RDF_EXPORT_FORMAT_NTRIPLE = "N-TRIPLE";
+    public static final String RDF_EXPORT_FORMAT_N3 = "N3";
+
+     /**
+         * The default URL for the Depo Server, set via runtime.properties
+      */
+     public static final String SERVER_URI = PropertyFacility.instance().get("app.external.uri");
+
+     /**
+         * The default URL for the CTL Center, set via runtime.properties
+      */
+     public static final String CTLCENTER_URL = PropertyFacility.instance().get("app.ctlcenter.baseUrl");
+
+     /**
+         * The Link title to CTL Center, set via runtime.properties
+      */
+     public static final String CTLCENTER_LINK_TITLE = PropertyFacility.instance().get("app.menu.ctlcenter.link.title",
+         "CTL Center");
+
+     /**
+         * The Link title to CTL Center, set via runtime.properties
+      */
+     public static final String CTLCENTER_LINK_URL = PropertyFacility.instance().get("app.menu.ctlcenter.link.url");
+
+     /**
+      * The port for the Report Server, set via runtime.properties
+      */
+     public static final String REPORTSERVICE_PORT = PropertyFacility.instance().get("app.reportservice.port");
+
+     /**
+      * The hostname for the Report Server, set via runtime.properties
+      */
+     public static final String REPORTSERVICE_HOST = PropertyFacility.instance().get("app.reportservice.host");
+
+     /**
+       * the DocumentRoot (or root of SerlvletContext) determined by struts
+       * plugin setting the app.documentRoot property
+       */
+     public static final String DOCUMENT_ROOT = PropertyFacility.instance().get("app.documentRoot");
+
+     /** the local filepath root for server-side uploaded files */
+     public static final String UPLOAD_ROOT = PropertyFacility.instance().get("app.uploads.localpath");
+     
+     /**
+      * the base URL to the dav enabled webserver such as
+      * http://localhost:8080/webdav
+      */
+     // base uri to the webdav server
+     public static final String DAV_URI = PropertyFacility.instance().get("dav.baseUrl");
+     public static final String DAV_TMP_URI = DAV_URI + "/tmp";
+     //public static final String DAV_PROJECT_URI = DAV_URI + "/" + projects;
+     public static final String DAV_ARCHIVE_URI = DAV_URI + "/archive";
+     public static final String DAV_PATTERN_URI = DAV_URI + "/pattern";
+     public static final String DAV_SEED_URI = DAV_URI + "/seeds";
+     public static final String DAV_USER = PropertyFacility.instance().get("dav.user");
+     public static final String DAV_PASSWD = PropertyFacility.instance().get("dav.passwd");
+     public static final String DAV_DOCROOT = "/webdav";
+
+     public static final String DAV_ENCODING_CHARSET = PropertyFacility.instance().get("dav.storedresource.encoding.charset");
+     public static final String DAV_TEXT_FILE_EXTENSIONS = PropertyFacility.instance().get("dav.mimetype.text.extensions");
+
+     /**
+      * resource path for seeds
+      */
+     public static final String RES_SEED_PATH= "resources/seeds";
+     public static final String BASE_SEED_JAR_NAME = PropertyFacility.instance().get("app.seed.jar.name","core-seed.jar");
+
+     public static final String FRAMEWORK_SERVER_HOSTNAME = PropertyFacility.instance().get("framework.server.hostname");
+     static {
+         SharedConstants.FRAMEWORK_SERVER_HOSTNAME = DepoConstants.FRAMEWORK_SERVER_HOSTNAME;
+     }
+    /**
+     * properties file for AUTH configuration (e.g. JNDI)
+     */
+    public static final String AUTH_PROPERTIES= PropertyFacility.instance().get("auth.properties");
+    
+     /**
+      * the relative root directories of the Project Archive (PAR) when generated or extracted
+      */
+      // this is the relative root directory for dav stored templates and their output data represented in a par
+      public static final String PAR_DAV_ROOT = "dav";
+
+     /**
+      * View direction constraints
+      */
+     public static final String INTERNAL = SharedConstants.INTERNAL;
+     public static final String EXTERNAL = SharedConstants.EXTERNAL;
+     public static final String BIDIRECTIONAL = SharedConstants.BIDIRECTIONAL;
+
+     /**
+      * XML Constants
+      */
+      public static final String XSL_HEADER_TEXT = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output method=\"text\"/><xsl:template match=\"/\">";
+      public static final String XSL_FOOTER = "</xsl:template></xsl:stylesheet>";
+
+      public static final String STRUTS_CONFIG_DTD_URI = "/org/apache/struts/resources/struts-config_1_1.dtd";
+
+      /**
+       * Module Builder
+       */
+      public static final String MODULE_REGEXP_MATCH = "^[a-zA-Z][-_a-zA-Z0-9+]*$";
+
+    /**
+     * Regex pattern to check class names against
+     */
+    public static final String TYPE_REGEXP_MATCH = "^[a-zA-Z][-_a-zA-Z0-9+]*$";
+
+    /**
+     * Regex pattern to check class names against
+     */
+    public static final String PROJECT_REGEXP_MATCH = "^[-_a-zA-Z0-9+]+$";
+
+    /**
+     * Schema version of the Viewdoc XML model representation
+     */ 
+    public static final String VIEWDOC_VERSION = "1.2";
+}

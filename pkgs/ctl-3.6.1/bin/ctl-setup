@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+# $RCSfile$
+# $Revision: 2098 $
+#
+# installs framework
+#
+
+errorMsg() {
+   echo "$*" 1>&2
+}
+#
+# This hack checks if this shell script was called within (most probably) a cygwin context
+# during an ssh to a windows box and if so, to actually exec the .bat batch file instead.
+#
+if [ -n "$OS" -a "$OS" = "Windows_NT" ]
+then
+   exec cmd.exe /C $CTL_HOME/bin/ctl-setup.bat "$@"
+fi
+
+argsOrig=$*
+
+if [ "${CTL_HOME}X" = "X" ]
+then
+   errorMsg "CTL_HOME not set"
+   exit 1
+fi
+
+if [ "${CTL_BASE}X" = "X" ]
+then
+   errorMsg "CTL_BASE not set"
+   exit 1
+fi
+
+if [ "${CTL_HOME}" = "${CTL_BASE}" ]
+then
+   errorMsg "CTL_HOME and CTL_BASE cannot be the same directory path, CTL_HOME and CTL_BASE are set to $CTL_HOME"
+   exit 1
+fi
+
+ANT_HOME=$CTL_HOME/pkgs/apache-ant-1.8.1
+export ANT_HOME
+
+if [ "${ANT_HOME}X" = "X" ]
+then
+   errorMsg "ANT_HOME not set"
+   exit 1
+fi
+
+
+if [ "${JAVA_HOME}X" = "X" ]
+then
+   errorMsg "JAVA_HOME not set"
+   exit 1
+fi
+if [ ! -x $JAVA_HOME/bin/java ] 
+then
+   errorMsg "JAVA_HOME not set or set incorrectly"
+   exit 1
+fi
+
+
+PATH=$JAVA_HOME/bin:$CTL_HOME/bin:$ANT_HOME/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+
+$JAVA_HOME/bin/java -Dant.home=$ANT_HOME \
+                    -Duser.java_home=$JAVA_HOME \
+                    -Dctl.home=$CTL_HOME \
+                    -Dctl.base=$CTL_BASE \
+                    -cp $CTL_HOME/classes:$ANT_HOME/lib/ant.jar:$ANT_HOME/lib/ant-launcher.jar:$ANT_HOME/lib/regexp-1.5.jar:$ANT_HOME/lib/ant-apache-regexp.jar \
+                    launcher.Setup "$@"
+
+if [ $? -ne 0 ]; then
+    exit $?
+fi
+
+echo "$argsOrig" > $CTL_BASE/etc/setup.status
+
+exit $?

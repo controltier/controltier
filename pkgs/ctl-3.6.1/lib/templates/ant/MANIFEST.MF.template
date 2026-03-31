@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Ctl-Framework-Version: 1.1
+Built-By: @module.author@
+Build-Date: @module.build.date@
+Module-Version: @module.version@
+Archive-Type: Module
+Build-Command: @module.builder@
+Module-Name: @module.name@
+

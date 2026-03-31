@@ -1,0 +1,38 @@
+<!--
+  Tests the GetQuery task
+  -->
+<project name="ObjectUpdate" default="execute" basedir=".">
+
+
+    <taskdef name="get-query" classname="com.controltier.commander.tasks.query.GetQuery"/>
+    <typedef name="query" classname="com.controltier.commander.types.Query"/>
+    <typedef name="textrestriction" classname="com.controltier.commander.types.TextRestriction"/>
+    <typedef name="resourcerestriction" classname="com.controltier.commander.types.ResourceRestriction"/>
+    <typedef name="relationrestriction" classname="com.controltier.commander.types.RelationRestriction"/>
+    <typedef name="daterestriction" classname="com.controltier.commander.types.DateRestriction"/>
+
+    <property name="depo.ns" value="http://www.opendepo.org/DepOnt#"/>
+   <property name="resource.project" value="Frog"/>
+   <property name="resource.server" value="http://localhost:8080/itnav/"/>
+
+   <target name="execute">
+
+	<get-query
+        serverurl="${entity.server}"
+        project="${resource.project}"
+        resultProperty="rs"
+        comment="blah"
+        format="plain">
+        <query>
+<!--            <textrestriction name="label" value="tomcat"/>-->
+            <relationrestriction name="resources" >
+                <resourcerestriction name="order" resourceuri="${depo.ns}Deployment"/>
+                <daterestriction name="creation-date" milliseconds="1102030164005" greaterthan="true"/>
+            </relationrestriction>
+        </query>
+    </get-query>
+    <echo>Properties results:
+ ${rs}</echo>
+
+   </target>
+</project> 

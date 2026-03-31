@@ -1,0 +1,21 @@
+<!--
+    Tests the ResourceAddTags class
+  -->
+<project name="ResourceAddTags" default="execute" basedir=".">
+
+   <taskdef name="resource-addtags" classname="com.controltier.commander.tasks.resource.ResourceAddTagsgsgs"/>
+
+
+   <target name="execute">
+
+       <resource-addtags
+           serverUrl="http://localhost:8080/itnav"
+           project="Test"
+           resultproperty="myResult"
+           comment="Added tags via Commander"
+           tags="test1, test2"
+           tag="test3">
+           <resource  name="blah" type="something"/>
+       </resource-addtags>
+   </target> 
+</project> 

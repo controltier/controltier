@@ -1,0 +1,41 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.controltier</groupId>
+  <artifactId>ctier-library-jar</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <name>Archetype - ctier-library-jar</name>
+  <description>An Archetype for creating a maven project to build a library jar</description>
+  <url>http://open.controltier.com</url>
+  <organization>
+        <name>ControlTier Software, Inc.</name>
+        <url>http://controltier.com</url>
+    </organization>
+    <developers>
+        <developer>
+            <id>gschueler</id>
+            <name>Greg</name>
+            <email>greg@controltier.com</email>
+            <url>http://controltier.com</url>
+            <organization>ControlTier Software, In.c</organization>
+            <organizationUrl>http://controltier.com</organizationUrl>
+            <roles>
+                <role>architect</role>
+                <role>developer</role>
+            </roles>
+            <timezone>-8</timezone>
+        </developer>
+    </developers>
+    <distributionManagement>
+        <repository>
+            <id>ctier</id>
+            <name>ControlTier repo</name>
+            <url>scp://open.controltier.com/home/openctier/www/repo</url>
+        </repository>
+    </distributionManagement>
+    <scm>
+        <connection>scm:svn:https://controltier.svn.sourceforge.net/svnroot/controltier/branches/controltier-3-1-dev/common/ctier-library-jar</connection>
+        <developerConnection>scm:svn:https://controltier.svn.sourceforge.net/svnroot/controltier/branches/controltier-3-1-dev/common/ctier-library-jar</developerConnection>
+        <url>http://controltier.svn.sourceforge.net/viewvc/controltier/branches/controltier-3-1-dev/common/ctier-library-jar</url>
+    </scm>
+</project>

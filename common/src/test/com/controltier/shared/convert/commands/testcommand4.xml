@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    Command Module:   @command.controller@
+    Command Name:     @command.name@
+    Command Template: @command.template@
+    Description:      @command.description@
+    Author:           @command.user@
+    Created:          @command.create.date@
+-->
+<project xmlns:ax="antlib:com.idaremedia.antx" name="testcommand4" default="execute">
+  <description>test ant command with embedded implementation</description>  
+  <taskdef resource="com/idaremedia/antx/antlib.xml" uri="ax:/antx.idaremedia.com"/>  
+  <property name="command.name" value="testcommand4"/>
+  <import file="${module.dir}/lib/command.xml"/>  
+  <!--
+        -execute - Runs the handler implementation
+      -->  
+  <target name="-execute" description="Runs the handler implementation"> 
+    <echo>This should be overwritten</echo>
+  </target>
+    <target name="elf" description="Something elf">
+        <echo>This target should exist</echo>
+    </target>
+    <!-- no -getopts target here, should be generated -->
+</project>

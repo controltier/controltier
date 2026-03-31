@@ -1,0 +1,50 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="ResourceUpdate" default="execute" basedir=".">
+
+   <taskdef name="transform" classname="com.controltier.commander.tasks.document.Transform"/>
+   
+   <property name="resource.project" value="Balogna"/>
+   <property name="templateFile" value="testTemplate.xsl"/>
+   <property name="existingfile" value="testTemplate.xsl"/>
+   <property name="resource.dir" value="temp"/>
+   <property name="resource.name" value="test"/>
+   <property name="viewdoc.server" value="http://localhost:8080/itnav/"/>
+   <property name="resource.mapref-uri" value="http://www.opendepo.org/DepOnt#Balogna_0"/>
+   <target name="execute">
+
+	   <!--
+        		create a transform on the fly
+   	 -->
+	<transform 
+                serverurl="${viewdoc.server}" 
+                project="${resource.project}"
+		resultproperty="rs"
+		comment="something re this update"
+		passfile="ad-pass.txt"
+		xmlpropertyfile="${resource.dir}/var/${resource.name}.properties"
+                destdir="${resource.dir}/"
+                destfile="something.test.out"
+                >
+		<context direction="internal" proximity="1" maprefuri="${resource.mapref-uri}"/>
+		<template file="${templateFile}" dir="/${resource.project}/templates" type="simple"/>
+	</transform>
+	<transform 
+                serverurl="${viewdoc.server}" 
+                project="AntDepo"
+		resultproperty="rs"
+		comment="something re this update"
+		passfile="ad-pass.txt"
+		xmlpropertyfile="${resource.dir}/var/${resource.name}.properties"
+                destdir="${resource.dir}/"
+                destfile="something2.test.out"
+                >
+		<context direction="internal" proximity="2" maprefuri="http://www.opendepo.org/DepOnt#AntDepo_14"/>
+		<!--<template file="${templateFile}" dir="/${resource.project}/templates" type="simple"/>-->
+	</transform>
+      
+   </target> 
+</project> 

@@ -1,0 +1,33 @@
+CTL_HOME=@ctl.home@
+export CTL_HOME
+
+CTL_BASE=@ctl.base@
+export CTL_BASE
+
+JAVA_HOME=@user.java_home@
+export JAVA_HOME
+
+ANT_HOME=@ant.home@
+export ANT_HOME
+
+FRAMEWORK_NODE=@framework.node.hostname@
+export FRAMEWORK_NODE
+
+PATH=$JAVA_HOME/bin:$CTL_HOME/bin:$PATH
+export PATH
+
+if test -t 0 -a -z "$CTL_CLI_TERSE"
+then
+  CTL_CLI_TERSE=true
+  export CTL_CLI_TERSE
+fi
+
+if test -n "$JRE_HOME"
+then
+   unset JRE_HOME
+fi
+
+MAIN_CLASSNAME=@framework.ctl.classname@
+export MAIN_CLASSNAME
+
+umask 002

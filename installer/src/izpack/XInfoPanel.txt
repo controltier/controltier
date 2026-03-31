@@ -1,0 +1,13 @@
+Contratulations, ControlTier is installed
+
+Once started you may now visit the ControlTier applications at:
+
+    http://$INSTALL_JETTY_HOSTNAME:$INSTALL_JETTY_PORT
+
+where you will find information about the available web apps.
+
+The software was installed in:
+
+    $INSTALL_PATH
+
+where you may find additional information and documentation.

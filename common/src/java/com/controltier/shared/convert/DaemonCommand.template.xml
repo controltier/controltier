@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!--
+    Command Module:   @command.controller@
+    Command Name:     @command.name@
+    Command Template: @command.template@
+    Description:      @command.description@
+    Author:           @command.user@
+    Created:          @command.create.date@
+-->
+<project name="@command.name@" default="execute">
+    <description>
+        @command.description@
+    </description>
+
+
+    <property name="command.name" value="@command.name@"/>
+    <import file="${module.dir}/lib/command.xml"/>
+
+
+    <!--
+        -execute - This command handler acts
+        like a wrapper around an external shell script. Key metadata
+        is passed to the shell script via environment variables.
+      -->
+    <target name="-execute">
+
+        <!-- **********************
+
+        This handler should spawn the shell command as a daemon
+
+        *********************** -->
+
+        <!-- call the executable w/spawn attribute set to true
+         Note: i/o handling such as redirectors, properties, and files are
+             not available when spawning an executable.
+          -->
+	<shell-exec executable="${@command.execution-string.property@}"
+		    spawn="true">
+	  <propertyset>
+	    <propertyref regex="^(?:opts|resource|context|entity|framework|setting).*"/>
+	    <chainedmapper>
+	      <filtermapper>
+		<replacestring from="." to="_"/>
+	      </filtermapper>
+	      <mapper classname="com.controltier.ctl.types.CapitalizeMapper" />
+	    </chainedmapper>
+	  </propertyset>
+	  <arg line="${@command.argument-string.property@}"/>
+	</shell-exec>
+
+    </target>
+
+</project>

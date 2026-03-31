@@ -1,0 +1,23 @@
+<!--
+ Tests the VerifyJar task
+ 
+  -->
+<project name="TestVerifyJar" default="execute">
+  <typedef name="verify-jar"
+	   classname="com.controltier.commander.tasks.utils.VerifyJar"/>
+
+    <property name="jar.path"
+        value="/Users/greg/devel/cncli1/projects/TestApp/deployments/Deployment/testThing/var/RandomModule-2.jar"/>
+
+    <property name="antdepo.base"
+        value="/Users/greg/devel/antdepo/testbase"/>
+
+    <target name="execute">
+
+        <verify-jar jar="${jar.path}" resultProperty="jar.verified" failOnError="false"/>
+
+        <echo>Jar verified? ${jar.verified}</echo>
+
+    </target>
+
+</project>

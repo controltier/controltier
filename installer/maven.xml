@@ -1,0 +1,462 @@
+<!--
+    ** Maven's config 
+-->
+<project default="installer:create"
+	 xmlns:u="jelly:util"
+	 xmlns:j="jelly:core">
+
+  <property environment="env"/>
+
+
+  <property name="target.dir" value="${maven.build.dir}"/>
+  <property name="classes.dir" value="${target.dir}/classes"/>
+  <property name="src.java.dir" value="${src.dir}/java"/>
+
+  <property name="dist.dir" value="${maven.dist.dir}"/>
+  <property name="installer.props.template"
+	    location="${src.dir}/templates/properties/installer.properties.template"/>
+  <property name="default.props.template"
+	    location="${src.dir}/templates/properties/default.properties.template"/>
+  <!--builder import metadata-->
+   <property name="builder.props.template"
+            location="${basedir}/builder.properties.template"/>
+   <property name="work.dir" value="${target.dir}/work"/>
+
+
+    <property name="rpm.cmd" value="rpmbuild"/>
+    <!-- location of the rpm workspace directory hierarchy -->
+    <property name="rpm.src.dir" value="${src.dir}/rpm"/>
+    <property name="rpm.target.dir" value="${target.dir}/rpm"/>
+    <!-- the spec template and generated file based on project name -->
+    <!-- client rpm builder -->
+    <!-- the input template for the .rpmmacros file -->
+    <property name="rpmmacros.template" value="${rpm.src.dir}/rpmmacros.template"/>
+    <!-- user based .rpmmacros file -->
+    <!--<property name="rpmmacros" value="${env.HOME}/.rpmmacros"/>-->
+    <property name="rpmmacros" value="${rpm.target.dir}/rpmmacros"/>
+    <property name="rpm.build.dir" value="${target.dir}/rpmbuild"/>
+
+
+  <preGoal name="java:compile">
+
+    <tstamp/>
+    <property name="installer.buildNumber" value="${DSTAMP}"/>
+    <property name="installer.version" value="${pom.currentVersion}"/>
+  </preGoal>
+
+
+  <goal name="installer:create-zip">
+      <echo>Creating zip file ${target.dir}/dist/${pom.id}/zips/${pom.id}-${pom.currentVersion}.zip ...</echo>
+      <mkdir dir="${target.dir}/dist/${pom.id}/zips"/>
+      <exec executable="zip" dir="${work.dir}" failonerror="true" outputproperty="zip.out">
+          <arg line=" -r -9 -v ${target.dir}/dist/${pom.id}/zips/${pom.id}-${pom.currentVersion}.zip ${pom.id}-${pom.currentVersion}"/>
+      </exec>
+  </goal>
+
+    <goal name="installer:create-gui-installer">
+        <echo>Creating izpack installer ${target.dir}/dist/${pom.id}-Installer/jars/${pom.id}-Installer-${pom.currentVersion}.jar ...</echo>
+
+        <copy todir="${work.dir}"  filtering="true">
+            <fileset dir="${src.dir}/izpack" includes="*.txt,*.properties,*.bat,*.sh,*.xml,*.xml_eng,*.xml_spa,*.html"/>
+            <filterset >
+                <filter token="controltier.version" value="${pom.currentVersion}"/>
+                <filter token="ctl.version" value="${ctl.version}"/>
+                <filter token="ctlcenter.version" value="${pkg.ctlcenter.version}"/>
+                <filter token="jetty.version" value="${pkg.jetty.version}"/>
+            </filterset>
+        </copy>
+        <copy todir="${work.dir}"  filtering="false">
+            <fileset dir="${src.dir}/izpack" includes="imgs/*"/>
+        </copy>
+        
+        <!-- invoke ant via java call, so that we can use ant 1.7, since maven uses 1.5 -->
+        <java classname="org.apache.tools.ant.launch.Launcher" fork="true">
+            <arg line="-f ${work.dir}/izpackBuild.xml -Dsrc.dir=${work.dir} -Dtarget.dir=${work.dir} -Dbuild.version=${pom.currentVersion} -Dbasedir=${work.dir}"/>
+            <classpath refid="maven.dependency.classpath"/>
+        </java>
+        <mkdir dir="${target.dir}/dist/${pom.id}-Installer/jars"/>
+        <move file="${work.dir}/${pom.id}-Installer-${pom.currentVersion}.jar" todir="${target.dir}/dist/${pom.id}-Installer/jars/"/>
+    </goal>
+
+
+  <goal name="installer:create" prereqs="java:jar"
+	description="builds the extension archive from a temporary workspace and deploys into target dir">
+
+    <!--
+	** workspace to build the reference extension
+    -->
+    <property name="installer.workspace"
+	      value="${work.dir}/${pom.id}-${pom.currentVersion}"/>
+
+    <!--
+	** create the workspace
+    -->
+    <mkdir dir="${installer.workspace}"/>
+    <mkdir dir="${installer.workspace}/pkgs"/>
+    <mkdir dir="${installer.workspace}/lib"/>
+
+
+    <!--
+	** reference/check existence of the built jar
+	** and package it into extension workspace
+    -->
+    <property name="project.jar" value="${target.dir}/${pom.id}-${pom.currentVersion}.jar"/>
+
+    <available file="${project.jar}"
+	       property="projectJarExists"/>
+    <fail unless="projectJarExists">${project.jar} does not exist, cannot proceed</fail>
+    <copy file="${project.jar}" tofile="${installer.workspace}/lib/installer.jar"/>
+
+    <copy todir="${installer.workspace}/etc">
+      <fileset dir="${basedir}/etc" />
+    </copy>
+    <copy todir="${installer.workspace}/web">
+      <fileset dir="${basedir}/src/web" />
+    </copy>
+    <copy todir="${installer.workspace}"
+	  overwrite="true" filtering="true">
+      <filterset>
+	<filter token="pom.id" value="${pom.id}"/>
+	<filter token="pom.currentVersion" value="${pom.currentVersion}"/>
+      </filterset>
+      <fileset dir="${basedir}/doc" includes="*"/>
+    </copy>
+
+
+    <!--
+	copy installer source packages into pkgs directory
+    -->
+    <echo>Downloading dependencies from repository to populate the pkgs directory:
+    ${installer.workspace}/pkgs
+    </echo>
+      <j:forEach var="dep" items="${pom.dependencies}">
+          <j:set var="dep.id" value="${dep.getId()}"/>
+          <j:set var="dep.version" value="${dep.getVersion()}"/>
+          <j:set var="expanded.name" value="${dep.id}-${dep.version}"/>
+
+          <j:if test="${dep.id == 'ctl'}">
+              <get src="${maven.repo.ctlocal}/${dep.id}/tgzs/${dep.id}-${dep.version}.tgz"
+                   dest="${target.dir}/${dep.id}-${dep.version}.tgz"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.ctl.expanded.name" value="${expanded.name}"/>
+              <j:set var="pkg.ctl.archive.name" value="${expanded.name}.tgz"/>
+              <property name="ctl.version" value="${dep.version}"/>
+              <mkdir dir="${installer.workspace}/pkgs/${dep.id}-${dep.version}"/>
+              <exec executable="tar" dir="${installer.workspace}/pkgs/${dep.id}-${dep.version}"
+                    failonerror="true" outputproperty="tar.out">
+                  <arg line="xvzf ${target.dir}/${dep.id}-${dep.version}.tgz"/>
+              </exec>
+          </j:if>
+          <j:if test="${dep.id == 'itnav'}">
+              <get src="${maven.repo.ctlocal}/${dep.id}/wars/${dep.id}-${dep.version}.war"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.war"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.itnav.archive.name" value="${expanded.name}.war"/>
+              <j:set var="pkg.itnav.version" value="${dep.version}"/>
+          </j:if>
+          <j:if test="${dep.id == 'headlines'}">
+              <get src="${maven.repo.ctier}/${dep.id}/pars/${dep.id}-${dep.version}.par"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.par"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.headlines.archive.name" value="${expanded.name}.par"/>
+          </j:if>
+          <j:if test="${dep.id == 'commander-extension'}">
+              <get src="${maven.repo.ctlocal}/${dep.id}/jars/${dep.id}-${dep.version}.jar"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.jar"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.commander.archive.name" value="${expanded.name}.jar"/>
+              <j:set var="pkg.commander.version" value="${dep.version}"/>
+          </j:if>
+          <j:if test="${dep.id == 'ctlcenter'}">
+              <get src="${maven.repo.ctlocal}/${dep.id}/zips/${dep.id}-${dep.version}.zip"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.zip"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.ctlcenter.archive.name" value="${expanded.name}.zip"/>
+              <j:set var="pkg.ctlcenter.version" value="${dep.version}"/>
+          </j:if>
+          <j:if test="${dep.id == 'ctier-examples'}">
+              <get src="${maven.repo.ctlocal}/${dep.id}/zips/${dep.id}-${dep.version}.zip"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.zip"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                      />
+              <j:set var="pkg.examples.archive.name" value="${expanded.name}.zip"/>
+              <j:set var="pkg.examples.version" value="${dep.version}"/>
+          </j:if>
+          <j:if test="${dep.id == 'jetty'}">
+              <mkdir dir="${target.dir}/pkgs"/>
+              <get src="${maven.repo.ctier}/${dep.id}/zips/${dep.id}-${dep.version}.zip"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.zip"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.jetty.archive.name" value="${expanded.name}.zip"/>
+              <j:set var="pkg.jetty.version" value="${dep.version}"/>
+          </j:if>
+
+          <j:if test="${dep.id == 'jackrabbit-webapp'}">
+              <get src="${maven.repo.ctier}/${dep.id}/wars/${dep.id}-${dep.version}.war"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.war"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.jackrabbit.archive.name" value="${expanded.name}.war"/>
+              <j:set var="pkg.jackrabbit.version" value="${dep.version}"/>
+          </j:if>
+
+          <j:if test="${dep.id == 'jcr'}">
+              <get src="${maven.repo.ctier}/${dep.id}/jars/${dep.id}-${dep.version}.jar"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.jar"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.jcr.archive.name" value="${expanded.name}.jar"/>
+              <j:set var="pkg.jcr.version" value="${dep.version}"/>
+          </j:if>
+
+         <j:if test="${dep.id == 'jasper-compiler'}">
+              <get src="${maven.repo.ctier}/${dep.id}/jars/${dep.id}-${dep.version}.jar"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.jar"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.jaspercompiler.archive.name" value="${expanded.name}.jar"/>
+              <j:set var="pkg.jaspercompiler.version" value="${dep.version}"/>
+          </j:if>
+        <j:if test="${dep.id == 'jasper-runtime'}">
+              <get src="${maven.repo.ctier}/${dep.id}/jars/${dep.id}-${dep.version}.jar"
+                   dest="${installer.workspace}/pkgs/${dep.id}-${dep.version}.jar"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.jasperruntime.archive.name" value="${expanded.name}.jar"/>
+              <j:set var="pkg.jasperruntime.version" value="${dep.version}"/>
+          </j:if>
+
+	  <j:if test="${dep.id == 'commons-cli'}">
+	    <copy file="${maven.home}/repository/${dep.id}/jars/${dep.id}-${dep.version}.jar" 
+		  tofile="${installer.workspace}/lib/commons-cli.jar"
+		  failonerror="true" verbose="true" 
+		  overwrite="true"/>
+	    <echo>Included ${installer.workspace}/lib/commons-cli.jar</echo>
+	  </j:if>
+
+      </j:forEach>
+
+      <copy todir="${installer.workspace}"
+          overwrite="true" filtering="true">
+          <filterset>
+              <filter token="pkg.ctl.expanded.name" value="${pkg.ctl.expanded.name}"/>
+              <filter token="pkg.ant.expanded.name" value="apache-ant-${ctl.ant.version}"/>
+          </filterset>
+          <fileset dir="${src.dir}/sh" includes="install.sh,install.bat"/>
+      </copy>
+    <!--
+	** package the properties and templates
+	** into extension workspace
+    -->
+    <copy tofile="${installer.workspace}/etc/installer.properties"
+	  overwrite="true" filtering="true">
+      <filterset>
+	<filter token="pkg.ant.expanded.name" value="apache-ant-${ctl.ant.version}"/>
+	<filter token="pkg.ctl.expanded.name" value="${pkg.ctl.expanded.name}"/>
+	<filter token="pkg.ctl.version" value="${ctl.version}"/>
+	<filter token="pkg.commander.archive.name" value="${pkg.commander.archive.name}"/>
+	<filter token="pkg.commander.version" value="${pkg.commander.version}"/>
+	<filter token="pkg.headlines.archive.name" value="${pkg.headlines.archive.name}"/>
+	<filter token="pkg.itnav.archive.name" value="${pkg.itnav.archive.name}"/>
+	<filter token="pkg.itnav.version" value="${pkg.itnav.version}"/>
+	<filter token="pkg.ctlcenter.archive.name" value="${pkg.ctlcenter.archive.name}"/>
+	<filter token="pkg.ctlcenter.version" value="${pkg.ctlcenter.version}"/>
+	<filter token="pkg.examples.archive.name" value="${pkg.examples.archive.name}"/>
+	<filter token="pkg.jetty.version" value="${pkg.jetty.version}"/>
+	<filter token="pkg.jetty.archive.name" value="${pkg.jetty.archive.name}"/>
+	<filter token="pkg.jackrabbit.archive.name" value="${pkg.jackrabbit.archive.name}"/>
+	<filter token="pkg.jackrabbit.version" value="${pkg.jackrabbit.version}"/>
+	<filter token="pkg.jcr.archive.name" value="${pkg.jcr.archive.name}"/>
+	<filter token="pkg.jcr.version" value="${pkg.jcr.version}"/>
+	<filter token="pkg.jasper-runtime.archive.name" value="${pkg.jasperruntime.archive.name}"/>
+	<filter token="pkg.jasper-runtime.version" value="${pkg.jasperruntime.version}"/>
+	<filter token="pkg.jasper-compiler.archive.name" value="${pkg.jaspercompiler.archive.name}"/>
+	<filter token="pkg.jasper-compiler.version" value="${pkg.jaspercompiler.version}"/>
+	<filter token="installer.version" value="${installer.version}"/>
+      </filterset>
+
+      <fileset dir="${src.dir}/templates/properties" includes="installer.properties.template"/>
+    </copy>
+
+    <copy tofile="${installer.workspace}/default.properties"
+	  overwrite="true" filtering="true">
+      <filterset>
+	<filter token="ctl.version" value="${ctl.version}"/>
+	<filter token="jetty.version" value="${pkg.jetty.version}"/>
+	<filter token="ctlcenter.version" value="${pkg.ctlcenter.version}"/>
+      </filterset>
+      <fileset dir="${src.dir}/templates/properties" includes="default.properties.template"/>
+    </copy>
+
+
+
+    <!--
+	** archive date for the to be built extension archive
+    -->
+    <tstamp>
+      <format property="archive.date"
+	      pattern="yyyy-MM-dd G, H:m:s z"/>
+    </tstamp>
+
+
+    <attainGoal name="installer:create-zip"/>
+
+    <copy file="${builder.props.template}" filtering="true" overwrite="true"
+            tofile="${target.dir}/dist/${pom.id}/zips/builder.properties">
+          <filterset>
+              <filter token="default.classname" value="CT_zip_installer"/>
+              <filter token="default.description" value="${pom.shortDescription}"/>
+              <filter token="default.package-base" value="${pom.id}"/>
+              <filter token="default.package-filetype" value="zip"/>
+              <filter token="default.package-release" value="1"/>
+              <filter token="default.package-version" value="${pom.currentVersion}"/>
+          </filterset>
+    </copy>
+      
+    <attainGoal name="installer:create-gui-installer"/>
+
+      <copy file="${builder.props.template}" filtering="true" overwrite="true"
+            tofile="${target.dir}/dist/${pom.id}-Installer/jars/builder.properties">
+          <filterset>
+              <filter token="default.classname" value="CT_jar_gui_installer"/>
+              <filter token="default.description" value="${pom.shortDescription}"/>
+              <filter token="default.package-base" value="${pom.id}-Installer"/>
+              <filter token="default.package-filetype" value="jar"/>
+              <filter token="default.package-release" value="1"/>
+              <filter token="default.package-version" value="${pom.currentVersion}"/>
+          </filterset>
+      </copy>
+  </goal>
+
+
+    <!-- ensure the rpm workspace is created before rpm build starts -->
+    <preGoal name="client:rpmbuild">
+        <mkdir dir="${rpm.target.dir}/BUILD"/>
+        <mkdir dir="${rpm.target.dir}/RPMS/noarch"/>
+        <mkdir dir="${rpm.target.dir}/SOURCES"/>
+        <mkdir dir="${rpm.target.dir}/SPECS"/>
+        <mkdir dir="${rpm.target.dir}/SRPMS"/>
+        <j:forEach var="dep" items="${pom.dependencies}">
+          <j:set var="dep.id" value="${dep.getId()}"/>
+          <j:set var="dep.version" value="${dep.getVersion()}"/>
+          <j:set var="expanded.name" value="${dep.id}-${dep.version}"/>
+
+          <j:if test="${dep.id == 'ctl'}">
+              <get src="${maven.repo.ctlocal}/${dep.id}/tgzs/${dep.id}-${dep.version}.tgz"
+                   dest="${target.dir}/${dep.id}-${dep.version}.tgz"
+                   ignoreerrors="false" verbose="true" usetimestamp="true"
+                  />
+              <j:set var="pkg.ctl.expanded.name" value="${expanded.name}"/>
+              <j:set var="pkg.ctl.archive.name" value="${expanded.name}.tgz"/>
+              <property name="ctl.version" value="${dep.version}"/>
+              
+          </j:if>
+        </j:forEach>
+    </preGoal>
+
+    <!-- generate rpm from ctl tarball image -->
+    <goal name="client:rpmbuild" description="generate ctier-client rpm">
+        <filter token="rpm.top.dir" value="${rpm.target.dir}"/>
+        <filter token="version" value="${pom.currentVersion}"/>
+        <filter token="ant.version" value="${ant.version}"/>
+        <filter token="ctl.version" value="${ctl.version}"/>
+        <filter token="release" value="1"/>
+        <copy file="${rpmmacros.template}"
+              tofile="${rpmmacros}"
+              filtering="true"
+              overwrite="true"/>
+        <echo>rpm.build.dir: ${rpm.build.dir}</echo>
+
+        <copy file="${rpm.src.dir}/SPECS/ctier-client.spec.template"
+              tofile="${rpm.target.dir}/SPECS/ctier-client-${pom.currentVersion}.spec"
+              filtering="true"
+              overwrite="true"/>
+
+        <copy file="${rpmmacros.template}"
+              tofile="${user.home}/.rpmmacros"
+              filtering="true"
+              overwrite="true"/>
+
+        <copy file="${target.dir}/ctl-${ctl.version}.tgz" todir="${rpm.target.dir}/SOURCES/"/>
+
+        <exec executable="${rpm.cmd}" failonerror="true">
+            <arg line="--clean --buildroot ${rpm.build.dir} -bb ${rpm.target.dir}/SPECS/ctier-client-${pom.currentVersion}.spec"/>
+        </exec>
+  </goal>
+
+
+    <!-- ensure the rpm workspace is created before rpm build starts -->
+    <preGoal name="server:rpmbuild">
+        <mkdir dir="${rpm.target.dir}/BUILD"/>
+        <mkdir dir="${rpm.target.dir}/RPMS/noarch"/>
+        <mkdir dir="${rpm.target.dir}/SOURCES"/>
+        <mkdir dir="${rpm.target.dir}/SPECS"/>
+        <mkdir dir="${rpm.target.dir}/SRPMS"/>
+        <j:forEach var="dep" items="${pom.dependencies}">
+          <j:set var="dep.id" value="${dep.getId()}"/>
+          <j:set var="dep.version" value="${dep.getVersion()}"/>
+          <j:set var="expanded.name" value="${dep.id}-${dep.version}"/>
+
+          <j:if test="${dep.id == 'ctl'}">
+              <j:set var="pkg.ctl.expanded.name" value="${expanded.name}"/>
+              <j:set var="pkg.ctl.archive.name" value="${expanded.name}.tgz"/>
+              <property name="ctl.version" value="${dep.version}"/>
+
+          </j:if>
+          <j:if test="${dep.id == 'jetty'}">
+              <property name="jetty.version" value="${dep.version}"/>
+
+          </j:if>
+        </j:forEach>
+    </preGoal>
+
+    <goal name="server:rpmbuild-full" description="generate ctier-client rpm" prereqs="installer:create-tgz,server:rpmbuild">
+    </goal>
+    <!-- generate rpm from ctl tarball image -->
+    <goal name="server:rpmbuild" description="generate ctier-client rpm" >
+        <filter token="rpm.top.dir" value="${rpm.target.dir}"/>
+        <filter token="version" value="${pom.currentVersion}"/>
+        <filter token="ant.version" value="${ant.version}"/>
+        <filter token="ctl.version" value="${ctl.version}"/>
+        <filter token="jetty.version" value="${jetty.version}"/>
+        <filter token="release" value="1"/>
+        <copy file="${rpmmacros.template}"
+              tofile="${rpmmacros}"
+              filtering="true"
+              overwrite="true"/>
+        <echo>rpm.build.dir: ${rpm.build.dir}</echo>
+
+        <copy file="${rpm.src.dir}/SPECS/ctier-server.spec.template"
+              tofile="${rpm.target.dir}/SPECS/ctier-server-${pom.currentVersion}.spec"
+              filtering="true"
+              overwrite="true"/>
+
+        <copy file="${rpmmacros.template}"
+              tofile="${user.home}/.rpmmacros"
+              filtering="true"
+              overwrite="true"/>
+
+        <copy file="${target.dir}/dist/${pom.id}/tgzs/${pom.id}-${pom.currentVersion}.tgz" todir="${rpm.target.dir}/SOURCES/"/>
+
+        <exec executable="${rpm.cmd}" failonerror="true">
+            <arg line="--clean --buildroot ${rpm.build.dir} -bb ${rpm.target.dir}/SPECS/ctier-server-${pom.currentVersion}.spec"/>
+        </exec>
+  </goal>
+
+  <goal name="installer:create-tgz"  prereqs="installer:create">
+      <echo>Creating tgz file ${target.dir}/dist/${pom.id}/tgzs/${pom.id}-${pom.currentVersion}.tgz ...</echo>
+      <mkdir dir="${target.dir}/dist/${pom.id}/tgzs"/>
+      <exec executable="tar" dir="${work.dir}" failonerror="true" outputproperty="tgz.out">
+          <arg line="cvzf ${target.dir}/dist/${pom.id}/tgzs/${pom.id}-${pom.currentVersion}.tgz ${pom.id}-${pom.currentVersion}"/>
+      </exec>
+  </goal>
+
+</project>
+
+

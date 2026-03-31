@@ -1,0 +1,28 @@
+<!--
+  Tests the Log4J class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar \
+  ant -f TestLog4j.xml
+  -->
+<project name="Log4J" default="execute" basedir=".">
+
+
+   <taskdef name="log" classname="com.controltier.commander.tasks.log.Log4j"/>
+   
+   <property name="context.project" value="Jupiter"/>
+   <property name="context.type" value="MoonUnit"/>
+   <property name="context.name" value="zippy"/>
+   <property name="command" value="Wave-Arms"/>
+   <property name="context.user" value="robot"/>
+   <property name="framework.node.hostname" value="saucer"/>
+
+   <target name="execute">
+	<!-- log with defaults only -->
+        <log>hello crewl woild</log> 
+	<!-- log with defaults only -->
+        <log prio="warn"
+             type="${context.type}"
+             name="${context.name}"
+             project="${context.project}"
+	     command="${command}">warning will robinson</log>
+   </target> 
+</project> 

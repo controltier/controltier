@@ -1,0 +1,29 @@
+<!--
+  Tests the Parallel wrapper class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/commander-<ver>.jar \
+  ant -f TestParallel.xml
+  -->
+<project name="TestParallel" default="execute">
+  <typedef name="parallel-create"
+	   classname="com.controltier.commander.tasks.utils.ParallelCreate"/>
+  <typedef name="parallel-add"
+	   classname="com.controltier.commander.tasks.utils.ParallelAdd"/>
+  <typedef name="parallel-execute"
+	   classname="com.controltier.commander.tasks.utils.ParallelExecute"/>
+
+  <target name="execute">
+    <parallel-create id="par.id"
+		     threadCount="1"
+		     failonany="true"/>
+
+    <parallel-add refid="par.id">
+      <echo message="processing node: 1"/>
+      <echo message="another message"/>
+    </parallel-add>
+    <parallel-add refid="par.id">
+      <echo message="processing node: 2"/>
+    </parallel-add>
+
+    <parallel-execute refid="par.id"/>
+  </target>
+</project>

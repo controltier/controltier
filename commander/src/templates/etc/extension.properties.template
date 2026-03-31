@@ -1,0 +1,16 @@
+workbench.server = @workbench.server@
+workbench.port = @workbench.port@
+
+framework.docRepo.uri = ${framework.server.url}/do/autodoc/MachineRenderView
+
+# JNDI CONFIGURATION
+
+jndi.connectionName=@jndi.connectionName@
+jndi.connectionPassword=@jndi.connectionPassword@
+# url to the jndi server
+jndi.connectionUrl=@jndi.connectionUrl@
+jndi.roleBase=@jndi.roleBase@
+jndi.roleNameRDN=@jndi.roleNameRDN@
+jndi.roleMemberRDN=@jndi.roleMemberRDN@
+jndi.userBase=@jndi.userBase@
+jndi.userNameRDN=@jndi.userNameRDN@

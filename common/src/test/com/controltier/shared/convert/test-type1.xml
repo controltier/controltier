@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+type-xml.generated.date: Fri Mar 16 16:59:00 PDT 2007
+type-xml.generator.class: com.controltier.shared.cli.ConvertTypeRDFToXML
+type-xml.author: $Author: gschueler $
+type-xml.id: $Id: type.xml 7528 2007-10-11 21:09:15Z gschueler $
+-->
+<types xmlns:cmd="http://open.controltier.com/base/Modules/Commands#" xmlns:module="http://open.controltier.com/base/Modules#" xmlns:type="http://open.controltier.com/base/Types#">
+
+<type role="concrete" uniqueInstances="true" name="TestSetting" order="Setting">
+    <description>Setting type should be ignored by handler generator</description>
+    <supertype>
+        <typereference name="Setting"/>
+    </supertype>
+    <constraints>
+        <dependency-constraint enforced="false" kind="parent">
+            <allowedtypes>
+                <typereference name="Deployment"/>
+            </allowedtypes>
+        </dependency-constraint>
+    </constraints>
+</type>
+  <type role="concrete" uniqueInstances="true" name="Test1">
+    <description>Test1</description>
+    <supertype>
+      <typereference name="Package"/>
+    </supertype>
+    <attributes>
+      <attribute-default name="attribute1" value="value1"/>
+      <attribute-default name="attribute2" value="value2"/>
+      <attribute-default name="attribute3" value="value3"/>
+    </attributes>
+    <constraints>
+      <allowedvalue-constraint enforced="true" type-property="package-filetype">
+        <allowedvalue value="bin" default="true"/>
+      </allowedvalue-constraint>
+      <allowedvalue-constraint enforced="false" type-property="package-repo-url">
+        <allowedvalue value="${framework.pkgRepo.uri}/${context.project}/bin/bins/FILENAME" default="true"/>
+      </allowedvalue-constraint>
+      <allowedvalue-constraint enforced="false" type-property="package-vendor">
+        <allowedvalue value="acme" default="true"/>
+      </allowedvalue-constraint>
+    </constraints>
+    <command-settings>
+      <notification notify="false"/>
+      <template-directory></template-directory>
+      <dependency-view parents="false" children="true" proximity="1"/>
+      <logger name=""/>
+    </command-settings>
+    <commands>
+      <command name="execCommand1" description="extracts the package by executing the self installer" command-type="Command">
+          <opts>
+              <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                    />
+              <opt parameter="param2" description="the installation root" required="true"
+                   property="opts.param2" type="string" default="some default" defaultproperty="lemmings"/>
+              <opt parameter="param3" description="the other opt root" required="false"
+                   property="opts.x" type="boolean" default="" defaultproperty=""/>
+          </opts>
+        <execution-string>cmd.exe</execution-string>
+        <argument-string>cd ${opts.installroot} &amp;&amp; sh ${opts.filename} &gt; output &lt; input</argument-string>
+      </command>
+        <command name="execCommand2" description="extracts the package by executing the self installer" daemonized="true"
+                 command-type="Command">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                      />
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default" defaultproperty="lemmings"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty=""/>
+            </opts>
+            <execution-string>bash</execution-string>
+            <argument-string>cd ${opts.installroot} &amp;&amp; sh ${opts.filename} &gt; output &lt; input</argument-string>
+        </command>
+        <!-- antcommand1 is tested for proper handler generation -->
+        <command name="antcommand1" description="test ant command with embedded implementation"
+                 command-type="AntCommand">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                      />
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default" defaultproperty="lemmings"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty=""/>
+            </opts>
+            <implementation>
+                <echo>This is embedded ant code.</echo>
+            </implementation>
+        </command>
+
+        <command name="wfcommand1" description="test ant command with embedded implementation"
+                 command-type="WorkflowCommand" error-handler-type="HANDLER">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default" defaultproperty="lemmings"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty=""/>
+            </opts>
+            <error-handler>
+                <notify email="error@example.com">
+                    <subject>${modules.dir}/Deployment/templates/notice.html</subject>
+                    <message-file>${modules.dir}/Deployment/templates/notice.html</message-file>
+                </notify>
+                <report>Workflow failed.</report>
+            </error-handler>
+            <success-handler notify-email="success@example.com">
+                <notify-subject>[${context.type}:${context.name} @ ${framework.node.hostname}] ${command.name} - SUCCESS</notify-subject>
+                <notify-message-file>${modules.dir}/Deployment/templates/notice.html</notify-message-file>
+            </success-handler>
+            <workflow threadcount="1">
+                <command name="antcommand2" module="Amodule"/>
+                <command name="antcommand3"/>
+                <command name="testcommand4"/>
+            </workflow>
+
+        </command>
+
+
+        <command name="wfcommand2" description="workflow with ignore type handler"
+                 command-type="WorkflowCommand" error-handler-type="IGNORE">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+            <error-handler>
+                <notify email="error@example.com">
+                    <subject>${modules.dir}/Deployment/templates/notice.html</subject>
+                    <message-file>${modules.dir}/Deployment/templates/notice.html</message-file>
+                </notify>
+                <report>Workflow failed.</report>
+            </error-handler>
+            <success-handler notify-email="success@example.com">
+                <notify-subject>[${context.type}:${context.name} @ ${framework.node.hostname}] ${command.name} - SUCCESS</notify-subject>
+                <notify-message-file>${modules.dir}/Deployment/templates/notice.html</notify-message-file>
+            </success-handler>
+            <workflow threadcount="2">
+                <command name="antcommand2"/>
+                <command name="antcommand3"/>
+                <command name="testcommand4"/>
+            </workflow>
+
+        </command>
+        <command name="wfcommand3" description="workflow with FAIL handler"
+                 command-type="WorkflowCommand" error-handler-type="FAIL">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+            <error-handler>
+                <notify email="error@example.com">
+                    <subject>${modules.dir}/Deployment/templates/notice.html</subject>
+                    <message-file>${modules.dir}/Deployment/templates/notice.html</message-file>
+                </notify>
+                <report>Workflow failed.</report>
+            </error-handler>
+            <success-handler notify-email="success@example.com">
+                <notify-subject>[${context.type}:${context.name} @ ${framework.node.hostname}] ${command.name} - SUCCESS</notify-subject>
+                <notify-message-file>${modules.dir}/Deployment/templates/notice.html</notify-message-file>
+            </success-handler>
+            <workflow threadcount="3">
+                <command name="antcommand2"/>
+                <command name="antcommand3"/>
+                <command name="testcommand4"/>
+            </workflow>
+
+        </command>
+        <command name="wfcommand4" description="workflow without a success-handler"
+                 command-type="WorkflowCommand" error-handler-type="FAIL">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+            <error-handler>
+                <notify email="error@example.com">
+                    <subject>${modules.dir}/Deployment/templates/notice.html</subject>
+                    <message-file>${modules.dir}/Deployment/templates/notice.html</message-file>
+                </notify>
+                <report>Workflow failed.</report>
+            </error-handler>
+            <workflow >
+                <command name="antcommand2"/>
+                <command name="antcommand3"/>
+                <command name="testcommand4"/>
+            </workflow>
+
+        </command>
+        <command name="wfcommand5" description="workflow without a success-handler"
+                 command-type="WorkflowCommand" error-handler-type="HANDLER" is-static="false">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+            <error-handler quiet="true">
+                <command name="wfcommand4"/>
+            </error-handler>
+            <workflow>
+                <command name="antcommand2"/>
+                <command name="antcommand3"/>
+                <command name="testcommand4"/>
+            </workflow>
+
+        </command>
+        <command name="wfcommand6" description="static workflow with command error-handler"
+                 command-type="WorkflowCommand" error-handler-type="HANDLER" is-static="true">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+            <error-handler quiet="true">
+                <command name="antcommand2"/>
+            </error-handler>
+            <workflow>
+                <command name="antcommand2"/>
+                <command name="antcommand3"/>
+                <command name="testcommand4"/>
+            </workflow>
+
+        </command>
+
+
+        <command name="antcommand2" description="this command has no ant implementation, so will not modify the handler"
+                 command-type="AntCommand" is-static="true">
+            <opts>
+                <opt parameter="filename" description="the file name" required="false" property="opts.filename"
+                     type="string" default=""/>
+                <opt parameter="installroot" description="the installation root" required="false"
+                     property="opts.installroot" type="string" default=""/>
+            </opts>
+        </command>
+        <!-- antcommand3 is tested for proper handler overwriting. -->
+        <command name="antcommand3" description="test ant command with embedded implementation"
+                 command-type="AntCommand">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                      />
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default" defaultproperty="lemmings"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty=""/>
+            </opts>
+            <implementation>
+                <echo>This is embedded ant code.</echo>
+            </implementation>
+        </command>
+        <!-- antcommand4 is tested for proper handler overwriting. -->
+        <command name="testcommand4" description="test shell command with existing handler and opts definition"
+                 command-type="Command">
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                      />
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default" defaultproperty="lemmings"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="">
+                    <doc>This documentation should not be inserted in the handler.</doc>
+                </opt>
+            </opts>
+            <execution-string>bash</execution-string>
+            <argument-string>cd ${opts.installroot} &amp;&amp; sh ${opts.filename}</argument-string>
+
+        </command>
+        <!-- BsfCommands. -->
+        <command name="bsfcommand1" description="test bsf script command"
+                 command-type="BsfCommand">
+            <script langague="groovy"><![CDATA[
+                xmlfiles = new java.io.File(".").listFiles().findAll{ it =~ "\.xml$"};
+                xmlfiles.sort().each { self.log(it.toString())};            
+            ]]></script>
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+
+        </command>
+        <!-- DispatchCommands. -->
+        <command name="dcommand1" description="test dispatch command"
+                 command-type="DispatchCommand" error-handler-type="FAIL">
+            <dispatch-command threadcount="2" requirematch="false" strategy="nodedispatch">
+                <command name="aCommand"/>
+                <arg line="some,dispatched,options"/>
+                <contexts>
+                    <select-objects sortkey="type" sortorder="ascending">
+                        <include type="SomeType" name="SomeObject"/>
+                    </select-objects>
+                </contexts>
+            </dispatch-command>
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+
+        </command>
+        <command name="dcommand2" description="test dispatch command 2"
+                 command-type="DispatchCommand" error-handler-type="HANDLER">
+
+            <error-handler quiet="true">
+                <notify email="error@example.com">
+                    <subject>${modules.dir}/Deployment/templates/notice.html</subject>
+                    <message-file>${modules.dir}/Deployment/templates/notice.html</message-file>
+                </notify>
+                <report>Workflow failed.</report>
+            </error-handler>
+            <dispatch-command threadcount="1" requirematch="true" strategy="localdispatch">
+                <command name="anotherCommand"/>
+                <arg line="nada"/>
+
+                <contexts>
+                    <select-dependencies sortkey="startup-rank" sortorder="descending" relationtype="Site">
+                        <include type="SomeType2" name="SomeObject2"/>
+                    </select-dependencies>
+                </contexts>
+            </dispatch-command>
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+
+        </command>
+        <command name="dcommand3" description="test dispatch command 3"
+                 command-type="DispatchCommand" error-handler-type="IGNORE">
+            <dispatch-command threadcount="4" requirematch="true" strategy="nodedispatch">
+                <command name="anotherElf"/>
+                <arg line=""/>
+                <contexts>
+                    <select-deployments sortkey="name" sortorder="ascending" >
+                        <include type="SomeType3" name="SomeObject3"/>
+                    </select-deployments>
+                </contexts>
+            </dispatch-command>
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+
+        </command>
+
+        <command name="dcommand4" description="test dispatch command 4: attribute defaults"
+                 command-type="DispatchCommand" error-handler-type="IGNORE">
+            <property-default override="false" property="opts.threadCount" from="resource.attribute.threadCount" default="2"/>
+            <property-default override="false" property="opts.sortOrder" from="resource.attribute.sortOrder" default="descending"/>
+            <property-default override="false" property="opts.sortKey" from="resource.attribute.sortKey" default="name"/>
+            <property-default override="false" property="opts.resourceBaseType" from="resource.attribute.resourceBaseType" default="base.*"/>
+            
+            <property-default override="false" property="opts.resourceName" from="resource.attribute.resourceName" default="blah.*"/>
+            <property-default override="false" property="opts.requireMatch" from="resource.attribute.requireMatch" default="false"/>
+            <property-default override="false" property="opts.options" from="resource.attribute.dispatchOptions" default="monkey"/>
+            <property-default override="false" property="opts.strategy" from="resource.attribute.dispatchStrategy" default="nodedispatch"/>
+            <dispatch-command threadcount="${opts.threadCount}"
+                              requirematch="${opts.requireMatch}"
+                              strategy="${opts.strategy}">
+                <command name="anotherElf"/>
+                <arg line="${opts.options}"/>
+                <contexts>
+                    <select-dependencies sortkey="${opts.sortKey}" sortorder="${opts.sortOrder}"
+                                         relationtype="${opts.resourceBaseType}">
+                        <include type="${opts.param2}" name="${opts.resourceName}"/>
+                    </select-dependencies>
+                </contexts>
+            </dispatch-command>
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+
+        </command>
+        <command name="dcommand5" description="test dispatch command 5: success handler"
+                 command-type="DispatchCommand" error-handler-type="IGNORE">
+            <success-handler notify-email="success@example.com">
+                <notify-subject>[${context.type}:${context.name} @ ${framework.node.hostname}] ${command.name} - SUCCESS</notify-subject>
+                <notify-message-file>${modules.dir}/Deployment/templates/notice.html</notify-message-file>
+            </success-handler>
+            <dispatch-command threadcount="4" requirematch="true" strategy="nodedispatch">
+                <command name="anotherElf"/>
+                <arg line=""/>
+                <contexts>
+                    <select-deployments sortkey="name" sortorder="ascending">
+                        <include type="SomeType5" name="SomeObject5"/>
+                    </select-deployments>
+                </contexts>
+            </dispatch-command>
+            <opts>
+                <opt parameter="param1" description="the file name" required="false" property="opts.paramWRONG"
+                     type="string" default=""/>
+                <opt parameter="param2" description="the installation root" required="true"
+                     property="opts.param2" type="string" default="some default"/>
+                <opt parameter="param3" description="the other opt root" required="false"
+                     property="opts.x" type="boolean" default="" defaultproperty="lemmings"/>
+            </opts>
+
+        </command>
+    </commands>
+  </type>
+</types>

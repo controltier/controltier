@@ -1,0 +1,8 @@
+class ProductionDataSource {
+   boolean pooling = true
+   String dbCreate = "update"
+   String url = "jdbc:hsqldb:file:${grails.datasource.forwardslash};shutdown=true"
+   String driverClassName = "org.hsqldb.jdbcDriver"
+   String username = "sa"
+   String password = ""
+}

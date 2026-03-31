@@ -1,0 +1,191 @@
+<!DOCTYPE mapping PUBLIC "-//EXOLAB/Castor Object Mapping DTD Version 1.0//EN"
+                         "http://castor.exolab.org/mapping.dtd">
+
+<mapping>
+    <description>Mappings for Colony data types</description>
+
+    <class name="com.networkgps.itnav.colony.wrap.ResourceEntImpl" auto-complete="true">
+        <map-to xml="resource-entity"/>
+        <field name="maprefUri" type="java.lang.String">
+            <bind-xml name="mapref-uri" node="attribute"/>
+        </field>
+        <field name="selectedReferrerTags" type="java.lang.String" collection="collection">
+            <bind-xml name="referrer-tag" location="selected-referrer-tags" node="element"/>
+        </field>
+        <field name="selectedResourceTags" type="java.lang.String" collection="collection">
+            <bind-xml name="resource-tag" location="selected-resource-tags" node="element"/>
+        </field>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.AssemblyEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.ResourceEntImpl">
+        <map-to xml="assembly-entity"/>
+        <field name="resources" type="java.lang.String" collection="collection">
+            <bind-xml name="mapref-uri" location="resources" node="element"/>
+        </field>
+        <field name="selectedResources" type="java.lang.String" collection="collection">
+            <bind-xml name="selected-mapref-uri" location="selected-resources" node="element"/>
+        </field>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.CommandEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.ResourceEntImpl">
+        <map-to xml="command-entity"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.SettingEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.ResourceEntImpl">
+        <map-to xml="setting-entity"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.StatisticEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.ResourceEntImpl">
+        <map-to xml="statistic-entity"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.ClassDefImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.ResourceEntImpl">
+        <map-to xml="class-entity"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.NodeEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.AssemblyEntImpl">
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.PackageEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.AssemblyEntImpl">
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.DeploymentEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.AssemblyEntImpl">
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.Wrapper" auto-complete="true">
+        <map-to xml="envelope"/>
+        <field name="value">
+            <bind-xml name="value" node="element"/>
+        </field>
+        <field name="listValue" type="java.lang.String" collection="collection">
+            <bind-xml name="item" location="list" node="element"/>
+        </field>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.EntityList" auto-complete="true">
+        <map-to xml="entitylist"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.EntityResultSet" auto-complete="true">
+        <map-to xml="results"/>
+        <field name="resultSet"  collection="map" type="com.networkgps.itnav.colony.wrap.ResourceEntImpl" container="false">
+            <bind-xml name="resultItem" node="element">
+                <class name="org.exolab.castor.mapping.MapItem">
+                </class>
+            </bind-xml>
+        </field>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.MapExportImpl" auto-complete="true">
+        <map-to xml="map-export"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.DocumentDefImpl" auto-complete="true">
+        <map-to xml="document-transform"/>
+        <field name="maprefUri" type="java.lang.String">
+            <bind-xml name="mapref-uri" node="attribute"/>
+        </field>
+        <field name="resourceVersion" type="int">
+            <bind-xml name="entity-version" node="attribute"/>
+        </field>
+        <field name="uptodate" type="boolean">
+            <bind-xml name="up-to-date" node="attribute"/>
+        </field>
+        <field name="outputFileSize" type="int">
+            <bind-xml name="output-file-size" node="attribute"/>
+        </field>
+        <field name="proximityConstraint" type="int">
+            <bind-xml name="proximity-constraint" node="attribute"/>
+        </field>
+        <field name="templateFileSize" type="int">
+            <bind-xml name="template-file-size" node="element"/>
+        </field>
+    </class>
+    <class name="com.networkgps.itnav.colony.wrap.ModuleEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.ResourceEntImpl">
+    </class>
+
+    <!-- Task beans -->
+
+    <class name="com.networkgps.itnav.colony.wrap.TaskFilterQueryImpl" auto-complete="true">
+        <map-to xml="task-filter-query"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.TaskQueryImpl" auto-complete="true">
+        <map-to xml="task-query"/>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.TaskMaprefImpl" auto-complete="true">
+        <map-to xml="task-mapref"/>
+        <field name="maprefUri" type="java.lang.String">
+            <bind-xml name="mapref-uri" node="attribute"/>
+        </field>
+    </class>
+    <class name="com.networkgps.itnav.colony.wrap.TaskEntImpl" auto-complete="true"
+        extends="com.networkgps.itnav.colony.wrap.TaskMaprefImpl">
+        <map-to xml="task-entity"/>
+        <field name="modelChangeDescription" type="java.lang.String">
+            <bind-xml name="modelChangeDescription" node="element"/>
+        </field>
+    </class>
+
+    <class name="com.networkgps.itnav.colony.wrap.RevisionQueryImpl" auto-complete="true">
+        <map-to xml="revision-query"/>
+        <field name="comparisonNumberList" type="java.lang.Integer" collection="collection" >
+            <bind-xml name="revision" location="version-number-list" node="element" />
+        </field>
+        <field name="maprefUriList" type="java.lang.String" collection="collection">
+            <bind-xml name="mapref-uri" location="mapref-uri-list" node="element"/>
+        </field>
+        <field name="typeNames" type="java.lang.String" collection="collection">
+            <bind-xml name="type-name" location="type-name-list" node="element"/>
+        </field>
+        <field name="typeComparisonNumberList" type="java.lang.String" collection="collection">
+            <bind-xml name="type-revision" location="type-version-number-list" node="element"/>
+        </field>
+    </class>
+    <class name="com.networkgps.itnav.colony.wrap.RevisionQueryResultImpl" auto-complete="true">
+        <map-to xml="revision-query-result"/>
+
+        <field name="maprefUriList" collection="collection" type="java.lang.String">
+            <bind-xml name="mapref-uri" location="mapref-uri-list" node="element"/>
+        </field>
+        <field name="revisionList" type="java.lang.Integer" collection="collection">
+            <bind-xml name="revision" location="version-number-list" node="element"/>
+        </field>
+    </class>
+
+    <!-- generic query -->
+
+    <class name="com.networkgps.itnav.colony.wrap.QueryImpl" auto-complete="true">
+        <map-to xml="query"/>
+    </class>
+    <!-- upload/export -->
+    <class name="com.networkgps.itnav.colony.wrap.UploadParRequestImpl" auto-complete="true">
+        <map-to xml="upload-par-request"/>
+    </class>
+    <class name="com.networkgps.itnav.colony.wrap.UploadPatRequestImpl" auto-complete="true">
+        <map-to xml="upload-pat-request"/>
+    </class>
+    <class name="com.networkgps.itnav.colony.wrap.ExportPatRequestImpl" auto-complete="true">
+        <map-to xml="export-pat-request"/>
+    </class>
+    <!-- mbuilder beans -->
+
+    <class name="com.networkgps.mbuilder.colony.UploadResourceImpl" auto-complete="true">
+        <map-to xml="upload-resource"/>
+    </class>
+    <class name="com.networkgps.mbuilder.colony.UploadModuleJarImpl" auto-complete="true">
+        <map-to xml="upload-module-jar"/>
+    </class>
+
+
+</mapping>

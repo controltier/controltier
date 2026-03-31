@@ -1,0 +1,239 @@
+#!/bin/sh
+#
+# ctl-sh: shell-based command dispatcher
+#
+# The ctl-sh uses a simple dispatching mechanism to lookup named
+# commands residing in modules of sh scripts, and executes them.
+#
+# A ctl-sh module assumes the following structure:
+#
+# <module-name>/
+#  |
+#  |-module.profile   (module metadata)
+#  |-commands.profile (command metadata)
+#  |
+#  +-commands/
+#  |    |
+#  |    |- cmdA.sh (default)
+#  |    `- cmdA-`uname -s`.sh (optional os-specific implementation)
+#  |
+#  +-lib/ (optional shell function definitions, etc)
+#
+# The format of the module.properties uses key=value pairs to define standard
+# module metadata. For example, a module named Service:
+#
+# module_name="Service"
+# module_description="Utility module containing various commands for managing services"
+# module_commands="stop start"
+#
+# Examples:
+#
+# Without arguments (and a valid Module lib) running ctl-sh without arguments
+# will list installed modules:
+#
+#        $ ctl-sh
+#        Available modules:
+#        init
+#
+# To list the commands available from the 'init' module add the '-m module' parameter
+#
+#        $ ctl-sh -m init
+#        Available init commands:
+#        start
+#        stop
+#
+# To run either command, start or stop, add the '-c command' parameter.
+#
+#        ctl-sh -m init -c start|stop
+#
+# If the module dir was stored in /var/ctl-sh, then the start command usage
+# would be:
+#
+#        ctl-sh -M /var/ctl-sh -m init -c start
+#
+# If you wanted to create a module lib inside the bin directory of
+# a module, you could define a command to call the start command
+# via ctl-sh like so:
+#
+#        ctl-sh -M ${module.dir}/bin -m init -c start
+#
+
+
+PROG=`basename $0`
+USAGE="
+Usage: $PROG -m module -c command [ -- command_args]
+"
+SYNTAX="$PROG: option syntax error."
+
+# print message
+error() {
+    echo "ERROR: $*" >&2
+}
+
+# print USAGE and exit
+syntax_error() {
+    echo "$USAGE" >&2
+    echo "$SYNTAX $*" >&2
+    exit 2
+}
+
+# check that an option has an argument
+arg_syntax_check() {
+    [ "$1" -lt 2 ] && syntax_error
+}
+
+# Shell modules reside in this base directory, by default. 
+bindir=$(dirname "$0")
+homedir=$(dirname "$bindir")
+
+MODULE_LIB=$homedir/ctl-sh/modules
+
+
+#
+# process command line options
+#
+MODULE="" COMMAND=""
+
+while [ "$#" -gt 0 ]; do
+    OPT="$1"
+    case "$OPT" in
+	  # options without arguments
+	-h)
+	    echo "$USAGE"
+	    exit 0
+	    ;;
+  	-v)
+	    OPTS_VERBOSE="-vx"
+	    ;;
+  	-V)
+	    OPTS_VERBOSE=1
+	    set -vx
+	    ;;
+
+	# options with arguments
+	-M)
+	    arg_syntax_check "$#"
+	    MODULE_LIB="$2"
+	    shift
+	    ;;
+	-m)
+	    arg_syntax_check "$#"
+	    MODULE="$2"
+	    shift
+	    ;;
+	-c)
+	    arg_syntax_check "$#"
+	    COMMAND="$2"
+	    shift
+	    ;;
+	--)
+	    shift
+	    break
+	    ;;
+	  # unknown option
+	-?)
+	    syntax_error
+	    ;;
+	  # end of options, just arguments left
+	*)
+	    break
+    esac
+    shift
+done
+
+# check arg values
+[ -d "$MODULE_LIB" ] || {
+    error MODULE_LIB does not exist or is not a directory: $MODULE_LIB
+    exit 1
+}
+
+[ -z "$MODULE" -a -z "$COMMAND" ] && {
+    echo "Available modules:"
+    for mod in $MODULE_LIB/*; do
+       [ -d "$mod" -a -f "$mod/module.profile" ] && {
+            echo `basename $mod`
+       }
+    done
+    exit
+}
+
+[ -n "$MODULE" -a -z "$COMMAND" ] && {
+    cmdir=$MODULE_LIB/$MODULE/commands
+    [ -d "$cmdir" ] || {
+        echo ERROR: missing commands dir: $cmdir  >&2
+        exit 1
+    }
+    echo "Available $MODULE commands:"
+    for cmd in $cmdir/*.sh; do
+         echo `basename $cmd` | sed 's/.sh$//'
+    done
+    exit
+}
+
+
+
+[ -z $MODULE  ]  && syntax_error -m not specified
+[ -z $COMMAND ]  && syntax_error -c not specified
+
+export MODULE_LIB MODULE COMMAND
+
+
+
+# 
+# dispatcher functions -
+#
+
+
+# get system OS name
+disp_platforminfo() {
+    uname -s
+}
+# get module dir for specified module 
+disp_lookupModule() {
+    mod=$1
+    echo $MODULE_LIB/$mod
+}
+# lookup a handler for specified command in module
+disp_lookupHandler() {
+    mod=$1
+    cmd=$2
+    mod_dir=`disp_lookupModule $mod`
+    cmd_dir=$mod_dir/commands
+    os=`disp_platforminfo`
+    if [ -f  "$cmd_dir/${cmd}-${os}.sh" ]
+    then
+	echo $cmd_dir/${cmd}-${os}.sh; # found an os-specific handler
+    else
+	echo $cmd_dir/${cmd}.sh; # return the default
+    fi
+}
+# Checks if handler exists by attempting to look it up. 
+# return 0 if exists, 1 otherwise
+disp_existsHandler() {
+    mod=$1
+    cmd=$2
+    handler=`disp_lookupHandler $mod $cmd`
+    if [ -f "$handler" ]
+    then return 0
+    else return 1
+    fi
+}
+
+
+#
+# Main dispatching logic:
+#   If a handler exists for the named command, execute it
+
+if ( disp_existsHandler $MODULE $COMMAND )
+then
+    MODULE_DIR=`disp_lookupModule $MODULE`
+    export MODULE_DIR 
+    CMD_HANDLER=`disp_lookupHandler $MODULE $COMMAND`
+    sh $OPTS_VERBOSE $CMD_HANDLER "$@"
+else 
+    error command not found: \"$COMMAND\"
+fi
+
+exit $?
+
+

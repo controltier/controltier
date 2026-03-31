@@ -1,0 +1,327 @@
+# framework.properties -
+#
+# $Id: framework.properties.template 2184 2011-06-17 21:31:11Z moseslei $
+#
+
+# ----------------------------------------------------------------
+# Installation specific settings
+# ----------------------------------------------------------------
+
+java.home = @user.java_home@
+file.separator = @file.separator@
+ctl.base =@ctl.base@
+ctl.home =@ctl.home@
+user.home =@user.home@
+ant.home = @ant.home@
+
+framework.application.libpath =@framework.application.libpath@
+framework.application.properties =@framework.application.properties@
+
+framework.extensions.dir = ${ctl.home}@file.separator@lib@file.separator@extensions
+
+#
+# CTL listing is supports messages with expansion tokens:
+#
+# %listing = result list content
+# %lineSep = line separator
+# %project = project name
+# %type = type name
+# %object = object name
+# %module = module name
+# %command = command name
+# %user = user name
+# %dstamp = date and time stamp
+#
+# list-projects message
+#
+framework.messages.list-projects = # Available projects: %lineSep%listing
+#
+# list-types message
+#
+framework.messages.list-types = # Available types in %project project: %lineSep%listing
+#
+# list-instances message
+#
+framework.messages.list-objects = # Available objects for %type type: %lineSep%listing
+#
+# list-commands message
+#
+framework.messages.list-commands = # Available commands in %module module: %lineSep%listing
+#
+# list-modules message
+#
+framework.messages.list-modules = # Available modules: %lineSep%listing
+#
+# command successful message if defined
+# Uncomment if a success msg is desired after each successul ctl command
+# %s is replaced by the name of the command 
+#framework.messages.commandSuccess = %s Command Successful
+
+#
+# Email settings
+#
+# recipient addresses to send email (comma separated)
+framework.email.tolist = @framework.email.tolist@
+# email address appearing in message "from" field
+framework.email.from = @framework.email.from@
+# email address replies should go
+framework.email.replyto = @framework.email.replyto@
+# The ctl email relay host. must be a functioning smtp relay server
+framework.email.mailhost = @framework.email.mailhost@
+framework.email.mailport = @framework.email.mailport@
+# User/pass info if the smtp server requires it
+framework.email.user = @framework.email.user@
+framework.email.password = @framework.email.password@
+framework.email.ssl = @framework.email.ssl@
+framework.email.failonerror = @framework.email.failonerror@
+
+#
+# The diff command 
+#
+framework.diff.command = @framework.diff.command@
+
+
+# ----------------------------------------------------------------
+# Do not make changes below this line 
+# ----------------------------------------------------------------
+
+
+#
+# framework.crypto.keystore.filename is the path to the JKS keystore containing a certchain for
+# verifying signed jars
+# 
+framework.crypto.keystore.filename = @framework.crypto.keystore.filename@
+
+#
+# framework.crypto.keystore.password is any password for verifying the keystore integrity
+#
+framework.crypto.keystore.password = @framework.crypto.keystore.password@
+
+#
+# framework.crypto.jarSigning.aliasName  is the name of the cert alias to use for verification
+#
+framework.crypto.jarSigning.aliasName = @framework.crypto.jarSigning.aliasName@
+
+
+
+#the hostname of this ctl node (likely matches hostname)
+framework.node.hostname = @framework.node.hostname@
+
+#the logical name of this ctl node (used during Node registration)
+framework.node.name = @framework.node.name@
+
+# for backwards compatability
+framework.node = @framework.node.hostname@
+
+# the node type
+framework.node.type = @framework.node.type@
+
+#
+# root of dav volume for all projects
+#
+framework.dav.rootDir = 
+
+# 
+#
+# Version of this CTL implementation
+#
+framework.ctl.version = @framework.ctl.version@
+
+#
+# Root directory of the framework pkg
+#
+framework.ctl.dir = ${ctl.home}
+
+#
+# Root directory of the framework instance
+#
+framework.ctl.base = @ctl.base@
+
+#
+# Base directory of the installed functional modules
+#
+framework.modules.dir = @ctl.base@@file.separator@modules
+
+
+#
+# project spaces containing resources
+#
+framework.projects.dir= @ctl.base@@file.separator@projects
+framework.depots.dir= @ctl.base@@file.separator@projects
+
+#
+# directory containing instance based property files
+#
+framework.etc.dir= @framework.etc.dir@
+
+#
+# Base directory where instance of framework var dir is kept
+#
+framework.var.dir= @framework.var.dir@
+
+#
+# Base directory where logs are kept
+#
+framework.logs.dir=${framework.var.dir}@file.separator@logs
+
+#
+# Date/time stamp format used in logs. See java.text.SimpleDateFormat
+#
+framework.log.format=[yyyy-MM-dd hh:mm:ss-Z]
+
+
+#
+# Base directory where module source code is kept
+#
+framework.src.dir= @framework.src.dir@
+
+#
+# Name of nodes metadata file for each project (e.g. nodes.xml/nodes.properties)
+#
+framework.nodes.file.name= @framework.nodes.file.name@
+
+#
+# Name of resources metadata file for each project (e.g. nodes.xml/resources.properties)
+#
+framework.resources.file.name= @framework.resources.file.name@
+
+#
+# flag to turn on/off automatic module updates
+#
+framework.module.install.disabled = @framework.module.install.disabled@
+
+#
+# Local Authentication/Authorization Security
+#
+framework.authorization.class = @framework.authorization.class@
+framework.authentication.class = @framework.authentication.class@
+#
+# Remote Client connection authentication
+#
+framework.nodeauthentication.classname = @framework.nodeauthentication.classname@
+
+#
+# Enable/disable integration with Workbench server. If enabled, Workbench will be allowed
+# to update project resources files (eg resources.xml).
+
+framework.workbench.integration.enabled = @framework.workbench.integration.enabled@
+
+#
+# Remote Central Dispatcher service class
+#
+framework.centraldispatcher.classname = @framework.centraldispatcher.classname@
+
+#
+#
+# ctl repository where modules are stored.
+#
+framework.server.username = @framework.server.username@
+framework.server.password = @framework.server.password@
+framework.server.hostname = @framework.server.hostname@
+framework.server.name = @framework.server.name@
+framework.server.port = @framework.server.port@
+framework.server.url = @framework.server.url@
+
+framework.webdav.uri = @framework.webdav.uri@
+framework.webdav.rootdir = @framework.webdav.rootdir@
+framework.webdav.username = @framework.webdav.username@
+framework.webdav.password = @framework.webdav.password@
+
+framework.pkgRepo.uri = @framework.pkgRepo.uri@
+framework.pkgRepo.rootdir = @framework.webdav.rootdir@
+framework.pkgRepo.upload-url = @framework.pkgRepo.uri@
+
+#
+#  Determines whether a module repository is in use:
+#
+framework.moduleRepo.integration.enabled = @framework.moduleRepo.integration.enabled@
+
+#
+#  This is the file path to the "global" module directory
+#
+framework.moduleRepo.rootdir = ${framework.webdav.rootdir}@file.separator@publish@file.separator@modules
+
+#
+#  This is the URL to the "global" module directory
+#
+framework.moduleRepo.url = @framework.webdav.uri@/artifacts/modules
+
+#
+# URL to CTL Center
+#
+framework.ctlcenter.url = @framework.ctlcenter.url@
+
+#
+# specifies the name of the CTL shell command, ctl is the default
+#
+framework.ctl.shell = @framework.ctl.shell@
+
+#
+# ssh keypath
+#  
+framework.ssh.keypath = @framework.ssh.keypath@
+
+#
+# ssh user
+#
+framework.ssh.user = @framework.ssh.user@
+
+
+#
+# ssh timeout. The connection can be dropped after a specified number of milliseconds.
+# The default is "0", which means to wait forever.
+#
+framework.ssh.timeout = 0
+
+#
+# specifies the build file to be executed anytime ctl-project -a create is invoked
+#
+framework.ctl-project.create.buildfile = @framework.ctl-project.create.buildfile@
+
+
+#
+# property specifying how console log messages are formatted.
+# If unset, then no special formatting is applied. 
+# 
+# Examples:
+# 1) Format specification to work with Ctlcenter
+#
+framework.log.console.format =[%user@%node %context %command][%level] %message
+#
+# 2) Layout that is useful to module developers
+# framework.log.console.format=[%module#%command]\t - %message
+#
+# 3) Format specification that mimics the default
+# framework.log.console.format =%message
+
+#
+# Set the formatting for ctl-exec console output
+#
+# Examples:
+# 1) Format specification to work with Ctlcenter. %command will be "ctl-exec"
+#
+# framework.log.ctl-exec.console.format =[%user@%node %command][%level] %message
+#
+framework.log.ctl-exec.console.format =[%user@%node %command][%level] %message
+
+#
+# The default project name
+#
+framework.project.default.name = @framework.project.default.name@
+
+#
+# Flag controlling if a default project will be created. true or leave unset
+#
+framework.project.default.create = @framework.project.default.create@
+
+#
+# Enable/disable integration with AWS S3:
+#
+framework.s3.integration.enabled = @framework.s3.integration.enabled@
+
+#
+# AWS S3 bucket and its access credentials:
+#
+framework.s3.bucket=@framework.s3.bucket@
+framework.s3.accessid=@framework.s3.accessid@
+framework.s3.secretkey=@framework.s3.secretkey@

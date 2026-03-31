@@ -1,0 +1,73 @@
+<!--
+  Tests the SetTypeConstraint class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="TestBatch" default="execute" basedir=".">
+
+
+    <taskdef  name="settypeconstraint" classname="com.controltier.commander.tasks.type.SetTypeConstraint"/>
+    <typedef name="allowedvalue" classname="com.controltier.commander.types.AllowedValue"/>
+    <typedef name="allowedtypes" classname="com.controltier.commander.types.AllowedTypes"/>
+    <typedef name="typereference" classname="com.controltier.commander.types.TypeReference"/>
+    <typedef name="singletontypes" classname="com.controltier.commander.types.SingletonTypes"/>
+
+
+    <property name="project.name" value="Dev"/>
+    <property name="test.type" value="TestService1"/>
+    <property name="test.type2" value="TestService2"/>
+    <target name="execute">
+        <echo>Setting deployment-runlevel allowed values: 10, 20, with default 20, for type TestService1</echo>
+
+        <settypeconstraint
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult"
+            comment="test: Setting deployment-runlevel constraints for ${test.type} type."
+            entityclass="${test.type}"
+            property="depo:deployment-runlevel"
+            enforceconstrainedvalues="false"
+            operation="add"
+            >
+
+            <allowedvalue value="10" default="true"/>
+            <allowedvalue value="20" default="false"/>
+        </settypeconstraint>
+
+        <echo>Setting depo:resources allowed classes to TestService2 for type TestService1</echo>
+        <settypeconstraint
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult"
+            comment="test: Setting resources constraints for ${test.type} type."
+            entityclass="${test.type}"
+            property="depo:resources"
+            operation="remove"
+            >
+
+            <allowedtypes>
+                <typereference name="${test.type2}"/>
+            </allowedtypes>
+        </settypeconstraint>
+
+        <echo>Setting depo:resources allowed parents to Deployment for type TestService1</echo>
+        <settypeconstraint
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult"
+            comment="test: Setting resources constraints for ${test.type} type."
+            entityclass="${test.type}"
+            property="depo:referrers"
+            operation="add"
+            >
+
+            <!--<allowedtypes>
+                <typereference name="Deployment"/>
+            </allowedtypes>-->
+            <singletontypes>
+                <typereference name="Deployment"/>
+            </singletontypes>
+        </settypeconstraint>
+
+    </target>
+</project>

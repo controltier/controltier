@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+Command Module:   @command.controller@
+Command Name:     @command.name@
+Command Template: @command.template@
+Description:      @command.description@
+Author:           @command.user@
+Created:          @command.create.date@
+-->
+<project name="@command.name@" default="execute">
+  <description>
+    @command.description@
+  </description>
+
+  <property name="command.name" value="@command.name@"/>
+  <import file="${module.dir}/lib/command.xml"/>
+
+
+
+  <!--
+      execute - handle the workflow
+  -->
+  <target name="-execute">
+      <!--auto generated: begin -->
+
+      <!--auto generated: end-->
+  </target>
+
+  <!--
+      -pre-execute - prepare handler for execution.
+  -->
+  <target name="-pre-execute" depends="-post-props,-post-opts"
+	  description="prepare handler for execution">
+      <tempfile property="command.log.file" destDir="${framework.logs.dir}" prefix="${command.name}-"
+                suffix="tmplog.txt" deleteonexit="true"/>
+      <record name="${command.log.file}" action="start"/>
+      <stopwatch name="command.timer.${context.project}.${module.name}.${command.name}" action="start"/>
+      <if>
+          <typefound name="report"/>
+          <then>
+              <report author="${context.user}"
+                      maprefuri="${resource.mapref-uri}" projectname="${context.project}"
+                      resourcename="${context.name}" resourcetype="${context.type}"
+                      command="${command.name}" module="${module.name}" success="true"
+                  >Start: &quot;${command.@command.name@.doc}&quot; commands: ${command.@command.name@.workflow}</report>
+          </then>
+      </if>
+  </target>
+  <!--
+      -post-execute - runs any post processing work
+  -->
+  <target name="-post-execute" description="runs any post processing work">
+      <record name="${command.log.file}" action="stop"/>
+      <stopwatch name="command.timer.${context.project}.${module.name}.${command.name}" action="total"/>
+      <propertycopy override="true" name="command.timer.elapsed"
+                    from="command.timer.${context.project}.${module.name}.${command.name}"/>
+      <property name="content" value="Workflow completed. execution time: ${command.timer.elapsed}"/>
+      <if>
+          <typefound name="report"/>
+          <then>
+              <report author="${context.user}"
+                      maprefuri="${resource.mapref-uri}" projectname="${context.project}"
+                      resourcename="${context.name}" resourcetype="${context.type}"
+                      command="${command.name}" module="${module.name}" success="true"
+                  >${content}</report>
+          </then>
+      </if>
+  </target>
+</project>

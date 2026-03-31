@@ -1,0 +1,21 @@
+<!--
+ Tests the ListProjects task
+ 
+  -->
+<project name="Test" default="execute">
+  <typedef name="list-projects"
+	   classname="com.controltier.commander.tasks.utils.ListProjects"/>
+
+
+    <property name="server.url" value="http://localhost:8080/itnav"/>
+    <target name="execute">
+
+        <list-projects
+            serverUrl="${server.url}"
+            resultproperty="projects.list"/>
+
+        <echo>Returned list: ${projects.list}</echo>
+
+    </target>
+
+</project>

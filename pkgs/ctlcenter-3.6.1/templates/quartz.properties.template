@@ -1,0 +1,20 @@
+org.quartz.scheduler.rmi.export = false
+org.quartz.scheduler.rmi.proxy = false
+
+org.quartz.threadPool.class = org.quartz.simpl.SimpleThreadPool
+org.quartz.threadPool.threadCount = 20
+
+org.quartz.jobStore.class = org.quartz.impl.jdbcjobstore.JobStoreTX
+org.quartz.jobStore.driverDelegateClass = org.quartz.impl.jdbcjobstore.HSQLDBDelegate
+
+org.quartz.jobStore.tablePrefix = QRTZ_
+org.quartz.jobStore.dataSource = hsqldbDataSource
+org.quartz.jobStore.isClustered = false
+org.quartz.jobStore.useProperties= true
+
+
+# hsqldbDataSource using hsqldb filebased
+org.quartz.dataSource.hsqldbDataSource.driver = org.hsqldb.jdbcDriver
+org.quartz.dataSource.hsqldbDataSource.URL = jdbc:hsqldb:file:${quartz.datasource.forwardslash}
+org.quartz.dataSource.hsqldbDataSource.user= sa
+org.quartz.dataSource.hsqldbDataSource.password =

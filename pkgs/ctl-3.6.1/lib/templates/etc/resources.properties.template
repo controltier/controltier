@@ -1,0 +1,30 @@
+#
+# resources.properties - defines where modules and objects are deployed.
+#
+# Can contain two kinds of entries, module and resource.
+# There formats are shown below. 
+#
+
+### module -
+#
+# format:
+#
+# module.<project>.module> = node1, node2,...,node3
+# 
+# example:
+#
+# module.default.shellutil = node1
+#
+###
+
+### resources -
+#
+# format:
+#
+# resource.<project>.<type>.<name> = node1, node2,...,node3
+#
+# example:
+#
+# resource.default.apacheutil.default = web1
+#
+###

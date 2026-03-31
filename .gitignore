@@ -1,0 +1,19 @@
+# Build output
+*/target/
+*/dist/
+
+# SVN metadata
+.svn/
+
+# IDE
+*.iws
+*.ipr
+*.iml
+.idea/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+*/logs/

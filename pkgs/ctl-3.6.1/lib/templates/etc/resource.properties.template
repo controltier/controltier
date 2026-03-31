@@ -1,0 +1,58 @@
+#
+# $Id: resource.properties.template 2180 2011-06-13 20:03:15Z ashortland $
+#
+
+#
+# The base directory for the resource deployment
+#
+resource.dir = ${project.resources.dir}@file.separator@${context.type}@file.separator@${context.name}
+entity.instance.dir = ${project.resources.dir}@file.separator@${context.type}@file.separator@${context.name}
+#
+# The default directories to create at deployment install
+#
+resource.dirlist = bin,logs,var,var@file.separator@transforms
+entity.dirlist = bin,logs,var,var@file.separator@transforms
+#
+# The file containing metrics written during command execution
+#
+resource.states.file = ${resource.dir}@file.separator@var@file.separator@states.properties
+
+#
+# The file containing the properties for this resource 
+#
+resource.properties.file = ${resource.dir}@file.separator@var@file.separator@resource.properties
+entity.properties.file = ${resource.dir}@file.separator@var@file.separator@resource.properties
+
+#
+# URL to the file containing the properties for this resource 
+#
+resource.properties.url = ${framework.webdav.uri}/${context.project}/${context.type}/objects/${context.name}/resource.properties
+entity.properties.url = ${framework.webdav.uri}/${context.project}/${context.type}/objects/${context.name}/resource.properties
+#
+# The file containing the process view for this resource
+#
+resource.processview.file = ${resource.dir}/var/pview.xml
+entity.processview.file = ${resource.dir}/var/pview.xml
+#
+# URL to the file containing the process view for this resource
+#
+resource.processview.url = ${framework.webdav.uri}/${context.project}/${context.type}/objects/${context.name}/${framework.node.name}-pview.xml
+entity.processview.url = ${framework.webdav.uri}/${context.project}/${context.type}/objects/${context.name}/${framework.node.name}-pview.xml
+#
+# Flag specifying whether or not the Install command should be automatically run
+#
+resource.install.auto = true
+entity.install.auto = true
+
+#
+# Flag enabling the Get-Properties command to update the resource.properties. Comment out if you don't want auto update before command execution.
+#
+resource.properties.autoupdate = @resource.properties.autoupdate@
+entity.properties.autoupdate = @resource.properties.autoupdate@
+
+#
+# Flag specifying whether the Install-Module command should be invoked by Install. IF set to true
+# the Install command will not call Install-Module.
+#
+resource.install.nomodule = false
+entity.install.nomodule = false

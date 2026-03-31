@@ -1,0 +1,24 @@
+<!--
+ Tests the ConfigureInputServer task
+ 
+  -->
+<project name="TestVerifyJar" default="execute">
+  <typedef name="configure-input-server"
+	   classname="com.controltier.commander.tasks.utils.ConfigureInputServer"/>
+
+
+    <target name="execute">
+
+        <configure-input-server resultproperty="port.listen"/>
+
+        <echo>Server is now listening on port: ${port.listen}</echo>
+        <echo>Reconfiguring the server (shared)...</echo>
+        <sleep seconds="5" />
+        <configure-input-server resultproperty="port.listen2"/>
+        <echo>Server is now listening on port: ${port.listen2} (should equal ${port.listen})</echo>
+        <echo>Sleeping for 1 minute</echo>
+        <sleep minutes="1"/> 
+
+    </target>
+
+</project>

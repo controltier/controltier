@@ -1,0 +1,5 @@
+ctrealm {
+org.mortbay.jetty.plus.jaas.spi.PropertyFileLoginModule required
+debug="true"
+file="${jetty.home}/etc/realm.properties";
+};

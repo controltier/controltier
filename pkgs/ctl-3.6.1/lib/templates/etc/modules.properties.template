@@ -1,0 +1,11 @@
+# modules.properties
+#
+# $Id: modules.properties.template 1922 2010-01-21 03:58:00Z ahonor $
+#
+
+modules.dir = ${framework.modules.dir}
+
+#
+#
+#
+modules.url = ${framework.webdav.uri}/projects/${context.project}/artifacts/modules

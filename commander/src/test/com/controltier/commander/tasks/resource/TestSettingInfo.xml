@@ -1,0 +1,39 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="TestSettingInfo" default="execute" basedir=".">
+
+    <taskdef name="setting-get" classname="com.controltier.commander.tasks.resource.SettingGet"/>
+    <taskdef name="setting-info" classname="com.controltier.commander.tasks.resource.SettingInfo"/>
+    <typedef name="context" classname="com.controltier.commander.types.Context"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="project.name" value="Bogart"/>
+    <property name="context.mapref" value="http://www.opendepo.org/ct/Bogart/Objects#obj_13"/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+
+        <echo>Executing for: ${task.mapref}</echo>
+        <setting-get
+            serverUrl="http://localhost:8080/itnav/"
+            passfile="ad-pass.txt"
+            id="setting.id"
+            project="${project.name}"
+            resultproperty="empty"
+            comment="nocomment"
+            maprefuri="${context.mapref}"/>
+        <echo>Now Calling setting-info:</echo>
+        <setting-info
+            serverUrl="http://localhost:8080/itnav"
+            passfile="ad-pass.txt"
+            refid="setting.id"
+            decrypt="true"
+            field="value"
+            comment="nocomment"
+            resultproperty="setting.value"/>
+        <echo>Setting value decrypted is: ${setting.value}</echo>
+    </target>
+</project>

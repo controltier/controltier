@@ -1,0 +1,72 @@
+#
+#--------------------------------------------------------------------------
+# Protege schema
+# 
+# $Id: protege.n3 7769 2008-02-07 00:50:23Z gschueler $
+#--------------------------------------------------------------------------
+
+@prefix d:  <http://www.opendepo.org/DepOnt#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix protege: <http://protege.stanford.edu/system#>.
+@prefix :        <#> .
+
+protege:role rdf:type rdf:Property;
+    rdfs:label  "role";
+    rdfs:comment "Role of a Class.";
+    rdfs:domain     rdfs:Class;
+    rdfs:range      rdfs:Literal.
+    
+protege:maxCardinality rdf:type rdf:Property;
+    rdfs:label  "maxCardinality";
+    rdfs:comment "Maximum number of times the property can be applied to an object.";
+    rdfs:domain     rdf:Property;
+    rdfs:range      rdfs:Literal.
+    
+protege:OverridingProperty rdf:type rdf:Property;
+    rdfs:label  "OverridingProperty";
+    rdfs:comment "Facets governing allowed resources.";
+    rdfs:domain     rdf:Property;
+    rdfs:range      rdf:Resource.
+    
+protege:overriddenProperty rdf:type rdf:Property;
+    rdfs:label  "overriddenProperty";
+    rdfs:comment "Facets governing allowed resources.";
+    rdfs:domain     protege:OverridingProperty;
+    rdfs:range      rdfs:Property.
+    
+protege:allowedClasses rdf:type rdf:Property;
+    rdfs:label  "allowedClasses";
+    rdfs:comment "allowedClasses";
+    rdfs:domain     protege:OverridingProperty;
+    rdfs:range      rdfs:Class.
+    
+protege:domain rdf:type rdf:Property;
+    rdfs:label  "domain";
+    rdfs:comment "domain";
+    rdfs:domain     protege:OverridingProperty;
+    rdfs:range      rdfs:Class.
+    
+protege:range rdf:type rdf:Property;
+    rdfs:label  "range";
+    rdfs:comment "range";
+    rdfs:domain     rdf:Property;
+    rdfs:range      rdfs:Literal.
+    
+protege:allowedParents rdf:type rdf:Property;
+    rdfs:label  "allowedParents";
+    rdfs:comment "allowed Parents that a Property can have";
+    rdfs:domain     rdf:Property;
+    rdfs:range      rdfs:Class.
+    
+protege:allowedValues rdf:type rdf:Property;
+    rdfs:label  "allowedValues";
+    rdfs:comment "allowed values the property can take";
+    rdfs:domain     rdf:Property;
+    rdfs:range      rdfs:Literal.
+    
+protege:defaultValues rdf:type rdf:Property;
+    rdfs:label  "defaultValues";
+    rdfs:comment "default values the property can take";
+    rdfs:domain     rdf:Property;
+    rdfs:range      rdfs:Literal.

@@ -1,0 +1,32 @@
+<!--
+  Tests the ImportPat class
+  -->
+<project name="TestModuleCreate" default="execute" basedir=".">
+
+    <taskdef name="import-pat" classname="com.controltier.commander.tasks.utils.ImportPat"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="project.name" value="Margarine"/>
+    <property name="pat.file" value="/Users/greg/devel/antdepo/scratch/Test-1.pat"/>
+    <property name="pat.referrers" value="false"/>
+    <property name="pat.resources" value="true"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav"/>
+    <target name="execute">
+        <echo>pat:   ${pat.file}</echo>
+        <import-pat
+            serverUrl="${server.url}"
+            project="${project.name}"
+            comment="created via ant-task"
+            patFile="${pat.file}"
+            autoReferrerMatch="${pat.referrers}"
+            autoResourceMatch="${pat.resources}"
+            resultproperty="res">
+
+        </import-pat>
+        <echo>
+            import-pat returned: ${res}
+        </echo>
+    </target>
+</project>

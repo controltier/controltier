@@ -1,0 +1,60 @@
+#!/bin/sh
+
+#
+# $Revision: 1084 $
+#
+
+
+errorMsg() {
+   echo "$*" 1>&2
+}
+log () {
+        echo ${1}: ${2}
+}
+
+#
+# This hack checks if this shell script was called within (most probably) a cygwin context
+# during an ssh to a windows box and if so, to actually exec the .bat batch file instead.
+#
+if [ -n "$OS" -a "$OS" = "Windows_NT" ]
+then
+   exec cmd.exe /C $CTL_HOME/bin/ctl-project.bat "$@" --cygwin
+fi
+
+if [ "${CTL_BASE}X" = "X" ]
+then
+   errorMsg "CTL_BASE not set"
+   exit 1
+fi
+
+if [ ! -r $CTL_BASE/etc/profile ]; then
+   errorMsg "Unable to source $CTL_BASE/etc/profile"
+   exit 1
+fi
+
+. $CTL_BASE/etc/profile
+
+
+
+if  [ ! -d $ANT_HOME ]
+then
+    errorMsg "\$ANT_HOME not configured or non-existent."
+    exit 1
+fi
+
+
+
+cp=$CTL_HOME/classes:$ANT_HOME/lib/xerces-2.6.0.jar:$ANT_HOME/lib/xml-apis.jar
+
+#
+# Launch the cmdline tool
+#
+exec $JAVA_HOME/bin/java -classpath $cp \
+     -Dctl.base=$CTL_BASE \
+     -Dctl.home=$CTL_HOME \
+     -Dant.home=$ANT_HOME \
+     -Djava.protocol.handler.pkgs=com.sun.net.ssl.internal.www.protocol  \
+     -Djavax.net.ssl.trustStore=$CTL_BASE/etc/truststore \
+     -Djavax.net.ssl.trustStoreType=jks  \
+     -Dctl.traceExceptions=$CTL_TRACE_EXCEPTIONS \
+     launcher.CtlProjectLauncher "$@"

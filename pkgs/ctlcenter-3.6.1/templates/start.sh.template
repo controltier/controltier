@@ -1,0 +1,29 @@
+#!/bin/sh
+
+CTLCENTER_HOME=${jetty.home}
+export CTLCENTER_HOME
+CTLCENTER_BASE=${ctlcenter.base.path}
+export CTLCENTER_BASE
+CTL_BASE=${ctl.base}
+export CTL_BASE
+CTL_HOME=${ctl.home}
+export CTL_HOME
+ANT_HOME=${install.ant.home}
+export ANT_HOME
+
+JAVA_OPTS="-Djavax.net.ssl.trustStore=${CTL_BASE}/etc/truststore -Djavax.net.ssl.trustStoreType=jks -Djava.security.auth.login.config=${CTLCENTER_HOME}/webapps/ctlcenter/WEB-INF/jaas.conf -Xmx512m -Xms256m -server -Dant.home=${ANT_HOME} -Dctl.base=${CTL_BASE} -Dctl.home=${CTL_HOME} -Djetty.port=${jetty.server.httpPort} -DSTOP.PORT=8078 -DSTOP.KEY=ctlcenterstop -Dctlcenter.config.location=$CTLCENTER_BASE/ctlcenter-config.properties"
+export JAVA_OPTS
+
+
+if [ -z "$JAVA_HOME" ] ; then
+    echo "The JAVA_HOME environment variable is not set"
+    echo "Please set JAVA_HOME to the path to your Java 1.5+ JDK to run this program"
+    exit 1
+fi
+
+echo Starting ctlcenter server...
+echo Server logfile: $CTLCENTER_BASE/logs/ctlcenter.log
+echo    Stop script: $CTLCENTER_HOME/bin/stop-ctlcenter.sh
+cd $CTLCENTER_HOME
+mkdir -p $CTLCENTER_BASE/logs
+nohup $JAVA_HOME/bin/java $JAVA_OPTS -jar $CTLCENTER_HOME/start.jar > $CTLCENTER_BASE/logs/ctlcenter.log 2>&1 &

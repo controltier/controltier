@@ -1,0 +1,304 @@
+<!--
+  ** Maven's config
+-->
+<project default="java:jars" xmlns:j="jelly:core">
+
+   <!--
+     ** property and corresponding tokens to filter prior to the war generation
+     ** can be overridden by users propery file located in $HOME/build.properties
+     -->
+
+   <property environment="env"/>
+
+   <property name="dist.dir" value="${maven.dist.dir}"/>
+   <property name="builder.props.template"
+            location="${basedir}/src/templates/builder.properties.template"/>
+
+   <property name="local.model.ns.prefix"
+             value="http://www.opendepo.org"/>
+
+   <!--
+     ** source code root such as src/java, taken from maven.src.dir 
+     -->
+   <property name="src.dir" 
+             value="${maven.src.dir}"/>
+
+   <!-- 
+     ** source config dir such as src/conf, taken from maven.conf.dir 
+     -->
+   <property name="conf.dir" 
+             value="${maven.conf.dir}"/>
+
+   <!-- 
+     ** build destination such as target/classes, taken from maven.build.dest 
+     -->
+   <property name="build.dest"
+             value="${maven.build.dest}"/>
+
+   <!-- 
+     ** the name of the webapp, taken from maven's pom.id
+     -->
+   <property name="app.name" 
+             value="${pom.id}"/>
+
+   <preGoal name="test:single">
+   </preGoal>
+   <postGoal name="test:single">
+   </postGoal>
+   <preGoal name="test:test">
+   </preGoal>
+   <postGoal name="test:compile">
+
+       <!--
+       ** copy tag lib, property files, and rdfs (and .xml?) files
+       ** TODO: verify necessity of xml files to copy?
+       -->
+       <copy todir="${maven.test.dest}"
+             overwrite="true"
+             filtering="false">
+           <fileset dir="${maven.src.dir}/test">
+               <include name="**/*.tld"/>
+               <include name="**/*.rdfs"/>
+               <include name="**/*.rdf"/>
+               <include name="**/*.properties"/>
+               <include name="**/*.rules"/>
+               <include name="**/*.xml"/>
+               <include name="**/*.xsl"/>
+           </fileset>
+       </copy>
+   </postGoal>
+
+    <!--
+         main goal, after compilation, builds 2 jars from results
+    -->
+    <goal name="java:jars" prereqs="java:compile" description="creates the two jars of common libs: ctier-common.jar and ctier-common-vocabulary.jar">
+        <jar  destfile="${maven.build.dir}/${pom.id}-${pom.currentVersion}.jar">
+            <fileset dir="${maven.build.dir}/classes" excludes="**/vocabulary/*,rdf/**,ant/**" />
+            <fileset dir="${maven.build.dir}/classes" includes="ant/modules/*.xml"/>
+            <!--<fileset dir="${maven.build.dir}" includes="resources/seeds/*.jar" defaultexcludes="yes"/> -->
+
+        </jar>
+        <jar basedir="${maven.build.dir}/classes" destfile="${maven.build.dir}/${pom.id}-vocabulary-${pom.currentVersion}.jar"
+             includes="**/vocabulary/*,rdf/**" defaultexcludes="yes">
+
+        </jar>
+
+    </goal>
+    <!--
+        prepare the jar build artifacts for the import process
+    -->
+  <postGoal name="java:jars">
+    <mkdir dir="${dist.dir}/${pom.id}/jars"/>
+    <mkdir dir="${dist.dir}/${pom.id}-vocabulary/jars"/>
+    <copy file="${maven.build.dir}/${pom.id}-${pom.currentVersion}.jar" tofile="${dist.dir}/${pom.id}/jars/${pom.id}-${pom.currentVersion}.jar"/>
+    <copy file="${maven.build.dir}/${pom.id}-vocabulary-${pom.currentVersion}.jar" tofile="${dist.dir}/${pom.id}-vocabulary/jars/${pom.id}-vocabulary-${pom.currentVersion}.jar"/>
+    <copy file="${builder.props.template}" filtering="true" overwrite="true"
+            tofile="${dist.dir}/${pom.id}/jars/builder.properties">
+        <filterset>
+          <filter token="default.classname" value="CT_jar_common"/>
+          <filter token="default.description" value="${pom.shortDescription}"/>
+          <filter token="default.package-base" value="${pom.id}"/>
+          <filter token="default.package-filetype" value="jar"/>
+          <filter token="default.package-release" value="1"/>
+          <filter token="default.package-version" value="${pom.currentVersion}"/>
+        </filterset>
+      </copy>
+      <copy file="${builder.props.template}" filtering="true" overwrite="true"
+            tofile="${dist.dir}/${pom.id}-vocabulary/jars/builder.properties">
+          <filterset>
+              <filter token="default.classname" value="CT_jar_vocabulary"/>
+              <filter token="default.description" value="${pom.shortDescription} (RDF vocabulary)"/>
+              <filter token="default.package-base" value="${pom.id}-vocabulary"/>
+              <filter token="default.package-filetype" value="jar"/>
+              <filter token="default.package-release" value="1"/>
+              <filter token="default.package-version" value="${pom.currentVersion}"/>
+          </filterset>
+      </copy>
+    </postGoal>
+   <!-- 
+     ** prior to java compilation, derive buildNumber and version for app.
+     ** Then, run the java:pre-compile goal.
+     -->
+   <preGoal name="java:compile">
+      <tstamp/>
+       <!-- load the version.properties file if it exist, otherwise create the expected properties from a
+      Datestamp -->
+       <available file="${version.properties}"
+                  type="file"
+                  property="version.properties.exists"/>
+
+      <j:set var="versionPropertiesExists" value="${version.properties.exists}"/>
+      <j:if test="${versionPropertiesExists == 'true'}">
+            <property file="${version.properties}"/>
+      </j:if>
+       <j:if test="${versionPropertiesExists != 'true'}">
+            <property name="version.build" value="${DSTAMP}"/>
+            <property name="version.number" value="${pom.currentVersion}"/>
+            <property name="version.ident" value="${pom.currentVersion}.${DSTAMP}"/>
+      </j:if>
+      <property name="ctier.build" value="${version.build}"/>
+      <property name="ctier.version" value="${pom.currentVersion}"/>
+      <echo level="info">build ident: ${version.ident}</echo>
+
+      <attainGoal name="java:pre-compile"/>
+  </preGoal>
+
+
+   <!--
+     ** java pre compilation goal which expands DepoConstants template,
+     ** copies in our .tld's (tag lib desc), .rdfs (e.g. WorkbenchSchema), 
+     ** any *.properties/*.xml's managed directly in source (not in src/conf for templatization),  
+     -->
+   <goal name="java:pre-compile" description="pre compile stage copies tlds, dtds, etc" prereqs="schemagen:generate">
+
+
+      <!--
+        ** copy tag lib, property files, and rdfs (and .xml?) files
+        ** TODO: verify necessity of xml files to copy?
+        -->
+      <copy todir="${build.dest}" 
+            overwrite="true"
+            filtering="false">
+        <fileset dir="${src.dir}/java">
+            <include name="**/*.tld"/>
+            <include name="**/*.rdfs"/>
+            <include name="**/*.rdf"/>
+            <include name="**/*.properties"/>
+            <include name="**/*.rules"/>
+            <include name="**/*.xml"/>
+            <include name="**/*.xsl"/>
+        </fileset>
+     </copy>
+     <copy todir="${build.dest}/rdf/schema" 
+            overwrite="true"
+            filtering="false">
+            <fileset dir="${src.dir}/rdf/schema">
+                <include name="*.rdfs"/>
+                <include name="*.rdf"/>
+                <include name="*.n3"/>
+            </fileset>
+     </copy>
+       <copy todir="${build.dest}"
+             overwrite="true"
+             filtering="false">
+           <fileset dir="${src.dir}">
+               <include name="ant/**"/>
+           </fileset>
+       </copy>
+     
+   </goal>
+
+   <!--
+     ** generates the schema vocabulary classes, using RDF files in src/rdf/schema
+     ** each class uses a different schemagen configuration file.
+   -->
+   <goal name="schemagen:generate" description="Generates schema classes from RDF">
+        <attainGoal name="schemagen:KM"/>
+        <attainGoal name="schemagen:Types"/>
+        <attainGoal name="schemagen:Protege"/>
+        <attainGoal name="schemagen:Query"/>
+        <attainGoal name="schemagen:Modules"/>
+        <attainGoal name="schemagen:Tasks"/>        
+   </goal>
+   
+    <goal name="schemagen:KM" description="Generates KM schema class">
+        <!-- Generate the KM.java source file based on the KM.n3 schema.  need to fork to use different classpath than maven (?) -->
+        <java classname="jena.schemagen"  failonerror="true" newenvironment="true" fork="true" classpathref="maven.dependency.classpath">
+            <arg value="-i"/>
+            <arg value="src/rdf/schema/KM.n3"/>
+            <arg value="-c"/>
+            <arg value="src/rdf/schema/KM-schemagen.rdf"/>
+        </java>
+    </goal>
+
+    <goal name="schemagen:Types" description="Generates Types schema class">
+        <!-- Generate the Types.java source file based on the types.rdfs schema.  need to fork to use different classpath than maven (?) -->
+        <java classname="jena.schemagen"  failonerror="true" newenvironment="true" fork="true" classpathref="maven.dependency.classpath">
+            <arg value="-i"/>
+            <arg value="src/rdf/schema/types.rdfs"/>
+            <arg value="-c"/>
+            <arg value="src/rdf/schema/Types-schemagen.rdf"/>
+        </java>
+    </goal>
+
+    <goal name="schemagen:Protege" description="Generates Protege schema class">
+        <!-- Generate the Protege.java source file based on the protege.n3 schema.  need to fork to use different classpath than maven (?) -->
+        <java classname="jena.schemagen"  failonerror="true" newenvironment="true" fork="true" classpathref="maven.dependency.classpath">
+            <arg value="-i"/>
+            <arg value="src/rdf/schema/protege.n3"/>
+            <arg value="-c"/>
+            <arg value="src/rdf/schema/Protege-schemagen.rdf"/>
+        </java>
+    </goal>
+
+    <goal name="schemagen:Query" description="Generates Query schema class">
+        <!-- Generate the DepoQuery.java source file based on the Query.n3 schema.  need to fork to use different classpath than maven (?) -->
+        <java classname="jena.schemagen"  failonerror="true" newenvironment="true" fork="true" classpathref="maven.dependency.classpath">
+            <arg value="-i"/>
+            <arg value="src/rdf/schema/Query.n3"/>
+            <arg value="-c"/>
+            <arg value="src/rdf/schema/Query-schemagen.rdf"/>
+        </java>
+    </goal>
+
+    <goal name="schemagen:Modules" description="Generates Modules schema class">
+        <!-- Generate the Modules.java source file based on the moduletypes.n3 schema.  need to fork to use different classpath than maven (?) -->
+        <java classname="jena.schemagen"  failonerror="true" newenvironment="true" fork="true" classpathref="maven.dependency.classpath">
+            <arg value="-i"/>
+            <arg value="src/rdf/schema/moduletypes.n3"/>
+            <arg value="-c"/>
+            <arg value="src/rdf/schema/Modules-schemagen.rdf"/>
+        </java>
+    </goal>
+
+    <goal name="schemagen:Tasks" description="Generates Tasks schema class">
+        <!-- Generate the Tasks.java source file based on the tasktypes.n3 schema.  need to fork to use different classpath than maven (?) -->
+        <java classname="jena.schemagen"  failonerror="true" newenvironment="true" fork="true" classpathref="maven.dependency.classpath">
+            <arg value="-i"/>
+            <arg value="src/rdf/schema/tasktypes.n3"/>
+            <arg value="-c"/>
+            <arg value="src/rdf/schema/Tasks-schemagen.rdf"/>
+        </java>
+    </goal>
+
+    <property name="seed.version.number" value="${version.number}"/>
+    <property name="seed.version.build" value="${version.build}"/>
+    <!--
+    ** Generate a seed jar
+    **
+    -->
+    <goal name="seed:build" description="builds the base seed jar" prereqs="java:compile">
+
+        <property name="seed.build.name" value="${seed.name}-seed"/>
+        <java classname="org.apache.tools.ant.launch.Launcher" fork="true">
+            <arg line="-f ${maven.src.dir}/ant/modules/buildseed.xml  -Dversion.number=${seed.version.number} -Dversion.build=${seed.version.build} -Dseed.name=${seed.name} -Dseed.build.name=${seed.build.name} -Dseed.modulesrc.dir=${seed.modulesrc.dir} -Dseed.target.dir=${seed.target.dir}"/>
+            <classpath refid="maven.dependency.classpath" />
+            <classpath>
+                <pathelement path="${build.dest}"/>
+            </classpath>
+        </java>
+    </goal>
+
+    <!--
+      ** after building the base seed, copy to dist dir and create builder.properties for repository import.
+      **
+      -->
+    <postGoal name="seed:build" >
+        <!--<mkdir dir="${dist.dir}/ctier-base-seed/jars"/>
+        <copy file="${maven.build.dir}/resources/seeds/base-seed.jar"
+              tofile="${dist.dir}/ctier-base-seed/jars/ctier-base-seed-${pom.currentVersion}.jar"/>
+        <copy file="${builder.props.template}" filtering="true" overwrite="true"
+              tofile="${dist.dir}/ctier-base-seed/jars/builder.properties">
+            <filterset>
+                <filter token="default.classname" value="CT_jar_seed"/>
+                <filter token="default.description" value="Base seed jar, version ${pom.currentVersion}"/>
+                <filter token="default.package-base" value="ctier-base-seed"/>
+                <filter token="default.package-filetype" value="jar"/>
+                <filter token="default.package-release" value="1"/>
+                <filter token="default.package-version" value="${pom.currentVersion}"/>
+            </filterset>
+        </copy>
+        -->
+    </postGoal>
+   
+</project> 

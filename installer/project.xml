@@ -1,0 +1,385 @@
+<?xml version="1.0"?>
+<project>
+
+   <!--
+     ** version of Mavens project descriptor, leave alone maven will deal with 
+     ** it
+     -->
+   <pomVersion>3</pomVersion>
+
+   <!--
+     ** full name of the project, for JavaDoc titles
+     -->
+   <name>controltier-installer</name>
+
+   <!--
+     ** short name/version of the project, for jar and dist file generation
+   <id>depo</id>
+     -->
+   <id>ControlTier</id>
+   <currentVersion>3.6.1</currentVersion>
+
+
+   <!--
+     ** Organizational attributes name/url
+     -->
+   <organization>
+      <name>ControlTier</name>
+      <url>http://open.controltier.org/</url>
+   </organization>
+
+   <!--
+     ** Copyright data generated for JavaDoc
+     -->
+   <inceptionYear>2006</inceptionYear>
+
+   <!--
+     ** JavaDoc pkg name
+     -->
+   <package>com.controltier.install</package>
+
+   <!--
+     ** single line description of project
+     -->
+   <shortDescription>Deployment Object Tools</shortDescription>
+
+   <!-- OPTIONAL for GUMP
+      <gumpRepositoryId>???</gumpRepositoryId>
+     -->
+ 
+   <!--
+     ** A detailed description of this project for "front page" of report
+     -->
+   <description>
+      This is the ControlTier installer.
+   </description>
+
+   <!--
+     ** URL to projects home page (not where cvs is located)
+     -->
+   <url>http://open.controltier.org/</url>
+
+   <!--
+     ** Projects logo url (can be rel/abs path)
+     -->
+   <logo>http://open.controltier.org/images/project-logo.gif</logo>
+
+   <!--  Project's issue tracking system OPTIONAL
+   <issueTrackingUrl>
+      http://trackingurl/...
+   </issueTrackingUrl>
+     -->
+
+   <!-- 
+     ** OPTIONAL, hostname/directory of project's webserver deployment hosting site
+     -->
+   <siteAddress>daffy.controltier.com</siteAddress>
+   <!-- <siteDirectory>/Some/Directory/Path</siteAddress> -->
+
+   <!--  
+     ** OPTIONAL, final distribution path name
+     -->
+   <!-- <distributionDirectory> /path/to/Distribution </distributionDirectory> -->
+
+   <!--  
+     ** Repository we will be doing checkouts from and it's browsable url
+     ** NOTE:  we must manage this file and replace cvs username in connection element for the correct one
+     ** also, requires key synchronization since SSH is used.
+     -->
+   <repository>
+      <!--
+        ** We will need to figure out how to deal with anoncvs or
+        ** softcode the username here
+        -->
+      <connection>
+         scm:cvs:ext:anoncvs@daffy.controltier.net:/srcroot/commander
+      </connection>
+      <url>
+         http://daffy.controltier.com/cgi-bin/cvsweb.cgi/
+      </url>
+   </repository>
+
+   <!--  OPTIONAL info on prev scm (cvs) versions of the project (tags, etc)
+   <versions>
+   </versions>
+     -->
+
+   <!--  
+     ** OPTIONAL for doc purposes, will put mailto: in doc 
+     -->
+   <!--
+   <mailingLists>
+      <mailingList>
+         <name>ControlTier User List</name>
+         <sucscribe>controltier@groups.google.com</sucscribe>
+         <unsucscribe>controltier@groups.google.com</unsucscribe>
+      </mailingList>
+   </mailingLists>
+     -->
+
+   <!--
+     ** Our participating developers
+     -->
+   <developers>
+      <developer>
+         <name>Chuck Scott</name>
+         <id>chuck</id>
+         <email>chuck@controltier.com</email>
+         <organization>ControlTier</organization>
+      </developer>
+      <developer>
+         <name>Alex Honor</name>
+         <id>alexh</id>
+         <email>alex@controltier.com</email>
+         <organization>ControlTier</organization>
+      </developer>
+      <developer>
+         <name>Greg Schueler</name>
+         <id>greg</id>
+         <email>greg@controltier.com</email>
+         <organization>ControlTier</organization>
+      </developer>
+   </developers>
+
+   <!--
+     ** Classpath Dependencies.  We package jars in centralized server referenced by url property value from 
+     ** maven.repo.remote property (default set in build.xml file)
+     **    (Last currently set value was http://tellyouwhat.dnsalias.net/repo/ which is relative to doc root)
+     **
+     ** each dependency  must be packaged as so: 
+     ** <id>/jars/<id>-<version>.jar (relative to /repo/)
+     ** nested <war.bundle.jar>true</war.bundle.jar> to indicate whether this jar should be pkg'd in deployed war
+     -->
+   <dependencies>
+
+      <dependency>
+         <id>ctl</id>
+         <version>3.6.1</version>
+         <url>http://open.controltier.org/</url>
+          <type>tgz</type>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <!-- the Workbench Server (ITNav) jar -->
+      <dependency>
+         <id>itnav</id>
+         <version>3.6.1</version>
+         <url>http://open.controltier.org/</url>
+          <type>war</type>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+       <!-- 
+       <dependency>
+           <id>headlines</id>
+           <version>20060929161527</version>
+           <url>http://open.controltier.org/</url>
+           <type>par</type>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+headlines sample par-->
+
+       <!-- commander extension-->
+       <dependency>
+           <id>commander-extension</id>
+           <version>3.6.1</version>
+           <url>http://open.controltier.org/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- ctier-examples package -->
+       <dependency>
+           <id>ctier-examples</id>
+           <version>3.6.1</version>
+           <url>http://open.controltier.org/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+     <dependency>
+         <id>commons-cli</id>
+         <version>1.0</version>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+       <dependency>
+           <id>ctlcenter</id>
+           <version>3.6.1</version>
+           <url>http://open.controltier.org</url>
+           <type>zip</type>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- to build izpack gui installer -->
+       <dependency>
+           <id>izpack-standalone-compiler</id>
+           <version>3.10.2</version>
+           <type>jar</type>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- jetty webapp container -->
+       <dependency>
+           <id>jetty</id>
+           <version>6.1.21</version>
+           <type>zip</type>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- JackRabbit Webdav web application -->
+       <dependency>
+           <id>jackrabbit-webapp</id>
+           <version>1.5.5</version>
+           <type>war</type>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+
+      <!-- Java Content Repository (needed by JackRabbit) -->
+       <dependency>
+           <id>jcr</id>
+           <version>1.0</version>
+           <type>jar</type>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+
+      <!-- Jasper (needed by itnav) -->
+       <dependency>
+           <id>jasper-compiler</id>
+           <version>4.0.6</version>
+           <type>jar</type>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+       <dependency>
+           <id>jasper-runtime</id>
+           <version>4.0.6</version>
+           <type>jar</type>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- needed at ant runtime for testing -->
+       <dependency>
+           <id>ant-launcher</id>
+           <version>1.8.1</version>
+           <url>http://ant.apache.org/</url>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+       <!-- needed at ant runtime for testing -->
+       <dependency>
+           <id>apache-ant</id>
+           <version>1.8.1</version>
+           <url>http://ant.apache.org/</url>
+           <properties>
+               <war.bundle.jar>false</war.bundle.jar>
+           </properties>
+       </dependency>
+
+
+   </dependencies>
+
+   <!--
+     ** build related environmental info
+     -->
+   <build>
+
+      <defaultGoal>java:compile</defaultGoal>
+
+      <unitTest>
+         <excludes>
+            <exclude>**/AntdepoTest*.java</exclude>
+            <exclude>**/BuildFileTest*.java</exclude>
+         </excludes>
+      </unitTest>
+
+      <!--
+        ** email addr used for unattended builds, currnetly used by maven:gump-descriptor target, when enabled
+        ** currently not used, need to research GUMP!
+        -->
+      <nagEmailAddress>
+         info@controltier.com
+      </nagEmailAddress>
+
+      <!--
+        ** builds will compile source from this directory on down
+        -->
+      <sourceDirectory>src/java</sourceDirectory>
+
+      <!--
+        ** JUnit testing location
+      <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
+      <unitTestSourceDirectory>src/_notest</unitTestSourceDirectory>
+        -->
+      <unitTestSourceDirectory>src/_notest</unitTestSourceDirectory>
+
+      <!--
+        ** Not defined, perhaps Cactus
+        -->
+      <integrationUnitTestSourceDirectory/>
+
+      <!-- aspect programming such as AspectJ, not enabled in properties -->
+      <aspectSourceDirectory/>
+
+      <!--
+        ** Unit tests for JUnit Framework only
+      <unitTestPatterns>
+         <unitTestPattern>include = **/Test*.java</unitTestPattern>
+      </unitTestPatterns>
+        -->
+      <unitTestPatterns>
+         **/Test*.java
+      </unitTestPatterns>
+
+      <!-- for Cactus framework only -->
+      <integrationUnitTestPatterns/>
+
+      <!-- 
+        ** Additional jar resources to pkg up, such as property files to ship, etc
+        ** You have to be lucky to get this right, this seems right now
+      <resources>
+         <includes>
+            <include>*.properties</include> 
+         </includes>
+      </resources>
+      <resources>
+         <includes>
+            <include>log4j.properties</include> 
+         </includes>
+      </resources>
+        -->
+
+
+      <!-- 
+        ** not documented well, perhaps addtional jars to be packaged within the jar being generated
+        -->
+      <jars>
+      </jars>
+
+   </build>
+         
+</project>

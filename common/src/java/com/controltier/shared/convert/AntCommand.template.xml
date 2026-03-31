@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+    Command Module:   @command.controller@
+    Command Name:     @command.name@
+    Command Template: @command.template@
+    Description:      @command.description@
+    Author:           @command.user@
+    Created:          @command.create.date@
+-->
+<project name="@command.name@" default="execute">
+    <description>
+        @command.description@
+    </description>
+
+    <property name="command.name" value="@command.name@"/>
+
+    <import file="${module.dir}/lib/command.xml"/>
+
+    
+    <!--
+        -execute - Runs the handler implementation
+      -->
+    <target name="-execute"
+        description="Runs the handler implementation">
+
+
+        <!-- ***************************** -->
+        <!-- add command handler code here -->
+        <!-- ***************************** -->
+
+    </target>
+
+</project>

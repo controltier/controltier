@@ -1,0 +1,396 @@
+#
+#--------------------------------------------------------------------------
+# Module schema
+# 
+# $Id: moduletypes.n3 9736 2010-01-21 04:31:49Z ahonor $
+#--------------------------------------------------------------------------
+
+@prefix d:  <http://www.opendepo.org/DepOnt#> .
+@prefix dsys:  <http://www.opendepo.org/DepOnt/System#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix protege: <http://protege.stanford.edu/system#>.
+@prefix :        <#> .
+
+
+d:Command rdf:type rdfs:Class; 
+	rdfs:label "Command";
+	rdfs:comment "A Command for a module";
+	d:order d:Command;
+	rdfs:subClassOf d:Resource.
+	
+d:is-static rdf:type rdf:Property;
+    rdfs:label "is-static";
+    rdfs:comment "If true, the Command can run outside an object context";
+    rdfs:domain d:Command;
+    rdfs:range rdf:boolean.
+	
+d:cli-options rdf:type rdf:Property;
+    rdfs:label "cli-options";
+    rdfs:comment "Seq of options";
+    rdfs:domain d:Command;
+    rdfs:range rdfs:Seq.
+    
+d:uses-options rdf:type rdf:Property;
+    rdfs:label "uses-options";
+    rdfs:comment "If true, the Command uses options defined by the cli-options property";
+    rdfs:domain d:Command;
+    rdfs:range rdfs:Literal.
+    
+d:CLIOption rdf:type rdfs:Class; 
+	rdfs:label "Option";
+	rdfs:comment "A command-line Option for a Command of a module";
+	rdfs:subClassOf rdfs:Resource.
+	
+d:option-required rdf:type rdf:Property;
+    rdfs:label "option-required";
+    rdfs:comment "Whether the option is required for a command";
+    rdfs:domain d:CLIOption;
+    rdfs:range rdfs:Literal.
+    
+d:option-type rdf:type rdf:Property;
+    rdfs:label "option-type";
+    rdfs:comment "Datatype of the option.  Either text or boolean.";
+    rdfs:domain d:CLIOption;
+    rdfs:range rdfs:Literal.
+    
+d:option-default-value rdf:type rdf:Property;
+    rdfs:label "option-default-value";
+    rdfs:comment "Default value of the option";
+    rdfs:domain d:CLIOption;
+    rdfs:range rdfs:Literal.
+
+d:option-default-property rdf:type rdf:Property;
+    rdfs:label "option-default-property";
+    rdfs:comment "Default Property name of the option";
+    rdfs:domain d:CLIOption;
+    rdfs:range rdfs:Literal.
+    
+	
+d:access-level rdf:type rdf:Property;
+    rdfs:label "access-level";
+    rdfs:comment "Access level for a command";
+    rdfs:domain d:Command;
+    rdfs:range rdfs:Literal.
+    
+d:last-handler-generated rdf:type rdf:Property;
+    rdfs:label "last-handler-generated";
+    rdfs:comment "Date of last handler generation";
+    rdfs:domain d:Command;
+    rdfs:range rdfs:Literal.
+    
+d:daemonize-execution rdf:type rdf:Property;
+    rdfs:label "daemonize-execution";
+    rdfs:comment "Flag telling whether to daemonize the process";
+    rdfs:domain d:Command;
+    rdfs:range rdfs:Literal.
+
+d:AntCommand rdf:type rdfs:Class; 
+	rdfs:label "AntCommand";
+	rdfs:comment "An Ant based Command for a module";
+	d:order d:Command;
+	rdfs:subClassOf d:Command.
+	
+d:BsfCommand rdf:type rdfs:Class; 
+	rdfs:label "BsfCommand";
+	rdfs:comment "A Bean Scripting Framework based Command for a module";
+	d:order d:Command;
+	rdfs:subClassOf d:Command.
+
+d:DispatchCommand rdf:type rdfs:Class;
+	rdfs:label "DispatchCommand";
+	rdfs:comment "A Command to dispatch another command to a set of targets";
+	d:order d:Command;
+	rdfs:subClassOf d:Command.
+
+d:dispatch-command rdf:type rdf:Property;
+	rdfs:label "dispatch-command";
+	rdfs:comment "Name of the command to dispatch";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-require-match rdf:type rdf:Property;
+	rdfs:label "dispatch-require-match";
+	rdfs:comment "Whether to fail if no deployment/dependency/object is matched";
+	rdfs:domain d:DispatchCommand;
+    rdfs:range rdf:boolean.
+
+d:dispatch-require-match-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-require-match-attribute";
+	rdfs:comment "Attribute name for whether to fail if no deployment/dependency/object is matched";
+	rdfs:domain d:DispatchCommand;
+    rdfs:range rdf:boolean.
+
+d:dispatch-sortorder rdf:type rdf:Property;
+	rdfs:label "dispatch-sortorder";
+	rdfs:comment "Order of sorting: ascending/descending";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-sortorder-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-sortorder-attribute";
+	rdfs:comment "Attribute name for order of sorting: ascending/descending";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-sortkey rdf:type rdf:Property;
+	rdfs:label "dispatch-sortkey";
+	rdfs:comment "Key for sorting";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+
+d:dispatch-sortkey-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-sortkey-attribute";
+	rdfs:comment "Attribute name for key for sorting";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-strategy rdf:type rdf:Property;
+	rdfs:label "dispatch-strategy";
+	rdfs:comment "Dispatch strategy: nodedispatch/localdispatch";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-strategy-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-strategy-attribute";
+	rdfs:comment "Attribute name for Dispatch strategy: nodedispatch/localdispatch";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-options rdf:type rdf:Property;
+	rdfs:label "dispatch-options";
+	rdfs:comment "String list of CLI options to dispatch";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-options-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-options-attribute";
+	rdfs:comment "Attribute name for string list of CLI options to dispatch";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-target-type rdf:type rdf:Property;
+	rdfs:label "dispatch-target-type";
+	rdfs:comment "Type of dispatch target to perform matching on: dependencies/deployments/object";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-resource-name rdf:type rdf:Property;
+	rdfs:label "dispatch-resource-name";
+	rdfs:comment "Name of a resource to target, possibly a regular expression.";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-resource-type rdf:type rdf:Property;
+	rdfs:label "dispatch-resource-type";
+	rdfs:comment "Type name of a resource to target, possibly a regular expression.";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-resource-order rdf:type rdf:Property;
+	rdfs:label "dispatch-resource-order";
+	rdfs:comment "Order name of a resource to target, possibly a regular expression.";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-resource-name-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-resource-name-attribute";
+	rdfs:comment "Attribute name for resource Name of a resource to target, possibly a regular expression.";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-resource-type-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-resource-type-attribute";
+	rdfs:comment "Attribute name for type name of a resource to target, possibly a regular expression.";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-resource-order-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-resource-order-attribute";
+	rdfs:comment "Attribute name for order name of a resource to target, possibly a regular expression.";
+	rdfs:domain d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:dispatch-thread-count-attribute rdf:type rdf:Property;
+	rdfs:label "dispatch-thread-count-attribute";
+	rdfs:comment "Attribute name for number of parallel threads to execute";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:WorkflowCommand rdf:type rdfs:Class; 
+	rdfs:label "WorkflowCommand";
+	rdfs:comment "A macro Command for a module";
+	d:order d:Command;
+	rdfs:subClassOf d:Command.
+	
+d:workflow-commands rdf:type rdf:Property;
+	rdfs:label "workflow-commands";
+	rdfs:comment "Sequence of sub Commands for workflow command";
+	rdfs:domain d:WorkflowCommand;
+	rdfs:range rdf:Seq.
+	
+d:error-handler-type rdf:type rdf:Property;
+	rdfs:label "error-handler-type";
+	rdfs:comment "Type of error handler for the macro command";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+	
+d:error-handler-prompt-message rdf:type rdf:Property;
+	rdfs:label "error-handler-prompt-message";
+	rdfs:comment "Message to prompt with in a PROMPT error handler";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+	
+d:error-handler-notify-email rdf:type rdf:Property;
+	rdfs:label "error-handler-notify-email";
+	rdfs:comment "Email address to notify on error";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:error-handler-notify-subject rdf:type rdf:Property;
+	rdfs:label "error-handler-notify-subject";
+	rdfs:comment "Email subject to use in email notice";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:error-handler-notify-messagefile rdf:type rdf:Property;
+	rdfs:label "error-handler-notify-messagefile";
+	rdfs:comment "Message file to use in email notice";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:success-handler-notify-email rdf:type rdf:Property;
+	rdfs:label "success-handler-notify-email";
+	rdfs:comment "Email address to notify on success";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:success-handler-notify-subject rdf:type rdf:Property;
+	rdfs:label "success-handler-notify-subject";
+	rdfs:comment "Email subject to use in email notice";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:success-handler-notify-messagefile rdf:type rdf:Property;
+	rdfs:label "success-handler-notify-messagefile";
+	rdfs:comment "Message file to use in email notice";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:error-handler-command rdf:type rdf:Property;
+	rdfs:label "error-handler-command";
+	rdfs:comment "Other Command to execute on error";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range d:Command.
+
+d:error-handler-report-message rdf:type rdf:Property;
+	rdfs:label "error-handler-report-message";
+	rdfs:comment "Message to send as report log to the server after an error";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:error-handler-quiet rdf:type rdf:Property;
+	rdfs:label "error-handler-quiet";
+	rdfs:comment "Suppress exception messages if an error occurs";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+d:thread-count rdf:type rdf:Property;
+	rdfs:label "thread-count";
+	rdfs:comment "Number of parallel threads to execute";
+	rdfs:domain d:WorkflowCommand, d:DispatchCommand;
+	rdfs:range rdfs:Literal.
+
+
+d:Module rdf:type rdfs:Class; 
+	rdfs:label "Module";
+	rdfs:comment "A Module in a project";
+	d:order d:Module;
+	rdfs:subClassOf dsys:Object.
+
+d:dirty-module-staging rdf:type rdf:Property;
+	rdfs:label "touched";
+	rdfs:comment "Dirty Flag for Staged implementation";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal.
+
+d:commands rdf:type rdf:Property;
+	rdfs:label "commands";
+	rdfs:comment "Commands for a module";
+	rdfs:domain rdfs:Class;
+	rdfs:range d:Command.
+
+d:moduleXformsDir rdf:type rdf:Property;
+	rdfs:label "moduleXformsDir";
+	rdfs:comment "Directory for module transforms";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal.
+
+d:moduleNotify rdf:type rdf:Property;
+	rdfs:label "moduleNotify";
+	rdfs:comment "Notify on command failure";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal.
+	
+d:moduleNotifyEmail rdf:type rdf:Property;
+	rdfs:label "moduleNotifyEmail";
+	rdfs:comment "Email to notify on command failure";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal.
+
+
+d:commandModule rdf:type rdf:Property;
+	rdfs:label "commandModule";
+	rdfs:comment "Command Module of an Assembly";
+	rdfs:domain d:Module;
+	rdfs:range rdfs:Class.
+
+d:module-proximity-constraint rdf:type rdf:Property;
+	rdfs:label "module-proximity-constraint";
+	rdfs:comment "Proximity constraint for a Module";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal ;
+	protege:allowedValues "1" , "2" , "3", "4";
+	protege:maxCardinality "1" ;
+	protege:range "symbol" .
+
+d:module-direction-constraint rdf:type rdf:Property;
+	rdfs:label "module-direction-constraint";
+	rdfs:comment "Direction constraint for a Module";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal ;
+	protege:allowedValues "internal","external","bidirectional";
+	protege:maxCardinality "1" ;
+	protege:range "symbol" .
+
+d:module-logger-name rdf:type rdf:Property;
+	rdfs:label "module-logger-name";
+	rdfs:comment "Logging name for a Module";
+	rdfs:domain rdfs:Class;
+	rdfs:range rdfs:Literal ;
+	protege:maxCardinality "1" ;
+	protege:range "symbol" .
+
+
+d:Module_commandModule rdf:type protege:OverriddenProperty;
+    protege:overriddenProperty d:commandModule;
+	rdfs:label "Module_commandModule";
+	rdfs:comment "Overridden commandModule property for Module";
+	protege:domain d:Module;
+	d:allowedModules d:Module.
+
+d:Module d:propertyOverride d:Module_commandModule.
+
+d:allowedModules rdf:type rdf:Property;
+    rdfs:label "allowedModules";
+    rdfs:comment "allowedModules for a type";
+    rdfs:domain protege:OverriddenProperty;
+    rdfs:range rdfs:Class.
+
+
+dsys:modules-model-name rdf:type rdf:Property;
+    rdfs:label "modules-model-name";
+    rdfs:comment "Name of the Modules model in the workbench";
+    rdfs:domain dsys:Project;
+    rdfs:range rdfs:Literal.

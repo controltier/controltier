@@ -1,0 +1,36 @@
+<!--
+  Tests the LatestVersionCheck class
+  -->
+<project name="LatestVersionCheck" default="execute" basedir=".">
+
+    <taskdef name="version-check" classname="com.controltier.commander.tasks.resource.LatestVersionCheck"/>
+    <typedef name="entity" classname="com.controltier.commander.types.VersionEntityReference"/>
+
+   <property name="resource.project" value="CNETLive"/>
+   <property name="resource.server" value="http://localhost:8080/itnav/"/>
+   <property name="resource.mapref-uri" value="http://www.opendepo.org/ct/CNETLive/Objects#obj_420"/>
+
+   <target name="execute">
+
+	<version-check
+        serverurl="${entity.server}"
+        project="${resource.project}"
+        resultProperty="rs"
+        revisionsProperty="revis"
+        comment=""
+		passfile="ad-pass.txt">
+		<entity
+            maprefuri="${resource.mapref-uri}"
+            revision="2"/>
+        <entity
+            maprefuri="http://www.opendepo.org/DepOnt#CNETLive_56"
+            revision="2"/>
+<!--        <entity-->
+<!--            maprefuri="http://www.opendepo.org/DepOnt#CNETLive_5xblah"-->
+<!--            revision="2"/>-->
+    </version-check>
+    <echo>All are latest revision? ${rs}</echo>
+    <echo>revisions result: ${revis}</echo>
+
+   </target>
+</project> 

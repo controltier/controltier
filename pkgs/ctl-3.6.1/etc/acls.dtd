@@ -1,0 +1,35 @@
+
+
+<!ELEMENT accessto ( (command,script?) | (script,command?) ) >
+
+<!ELEMENT acl ( accessto, by, using, when ) >
+<!ATTLIST acl description CDATA #REQUIRED >
+
+<!ELEMENT acls ( acl* ) >
+
+<!ELEMENT by ( role ) >
+
+<!ELEMENT command EMPTY >
+<!ATTLIST command module CDATA #REQUIRED >
+<!ATTLIST command name CDATA #REQUIRED >
+
+<!ELEMENT script EMPTY >
+<!ATTLIST script allowed (true|false|yes|no) "false">
+
+<!ELEMENT context EMPTY >
+<!ATTLIST context name CDATA #REQUIRED >
+<!ATTLIST context type CDATA #REQUIRED >
+<!ATTLIST context project CDATA #REQUIRED>
+
+<!ELEMENT role EMPTY >
+<!ATTLIST role name CDATA #REQUIRED >
+
+<!ELEMENT timeandday EMPTY >
+<!ATTLIST timeandday day CDATA #REQUIRED >
+<!ATTLIST timeandday hour CDATA #REQUIRED >
+<!ATTLIST timeandday minute CDATA #REQUIRED >
+
+<!ELEMENT using ( context ) >
+
+<!ELEMENT when ( timeandday ) >
+

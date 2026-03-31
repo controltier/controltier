@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!--
+    Command Module:   @command.controller@
+    Command Name:     @command.name@
+    Command Template: @command.template@
+    Description:      @command.description@
+    Author:           @command.user@
+    Created:          @command.create.date@
+-->
+<project name="@command.name@" default="execute">
+    <description>
+        @command.description@
+    </description>
+
+
+    <property name="command.name" value="@command.name@"/>
+    <import file="${module.dir}/lib/command.xml"/>
+
+    <!--
+        -execute - This command handler acts
+        like a wrapper around an external shell script. Key metadata
+        is passed to the shell script via environment variables.
+      -->
+    <target name="-execute">
+
+        <!-- call the shell script with environment variables
+         Note: outputproperty contains any stdout or stderr from
+         shell script. resultproperty contains the exit code from
+         shell script.
+          -->
+	<shell-exec executable="${@command.execution-string.property@}"
+		    failonerror="true">
+	  <arg value="/c"/>
+	  <propertyset>
+	    <propertyref regex="^(?:opts|resource|context|entity|framework|setting).*"/>
+	    <chainedmapper>
+	      <filtermapper>
+		<replacestring from="." to="_"/>
+	      </filtermapper>
+	      <mapper classname="com.controltier.ctl.types.CapitalizeMapper" />
+	    </chainedmapper>
+	  </propertyset>
+	  <script>${@command.argument-string.property@}</script>
+	</shell-exec>
+
+
+    </target>
+
+</project>

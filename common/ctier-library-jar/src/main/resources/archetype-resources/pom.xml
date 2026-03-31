@@ -1,0 +1,61 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>${groupId}</groupId>
+  <artifactId>${artifactId}</artifactId>
+  <packaging>jar</packaging>
+  <version>${version}</version>
+  <dependencies>
+    
+  </dependencies>
+   <build>
+    <sourceDirectory>src/java</sourceDirectory>
+    <plugins>
+        <plugin>
+            <groupId>org.antdepo.maven.mojo</groupId>
+            <artifactId>maven-antdepo-plugin</artifactId>
+            <version>1.0-SNAPSHOT</version>
+            <executions>
+                <execution>
+                <phase>generate-resources</phase>
+                <goals>
+                    <goal>command</goal>
+                </goals>
+                <configuration>
+                    <antdepoBase>${ANTDEPO_BASE}</antdepoBase>
+                    <project>${context.project}</project>
+                    <type>ProjectBuilder</type>
+                    <name>${project.artifactId}</name>
+                    <command>build-library</command>
+                    <args>-targetdir ${project.build.directory}/classes -createjar false</args>
+                </configuration>
+            </execution>
+            </executions>
+        </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-jar-plugin</artifactId>
+            <configuration>
+              <includes>
+                  <include>**/modules/*</include>
+              </includes>
+              <excludes>
+                  <exclude>*.jar</exclude>
+              </excludes>
+              <archive>
+                  <addMavenDescriptor>false</addMavenDescriptor>
+                <manifestEntries>
+                  <Archive-Type>Seed</Archive-Type>
+                  <Manifest-Version>1.0</Manifest-Version>
+                  <Seed-Name>${project.artifactId}</Seed-Name>
+                  <Seed-Archive-Version>1.0</Seed-Archive-Version>
+                  <Seed-Description>${project.description}</Seed-Description>
+
+                </manifestEntries>
+              </archive>
+            </configuration>
+          </plugin>
+    </plugins>
+  </build>
+
+</project>

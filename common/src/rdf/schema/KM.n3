@@ -1,0 +1,731 @@
+#
+#--------------------------------------------------------------------------
+# KnowledgeMap schema
+# 
+# $Id: KM.n3 7769 2008-02-07 00:50:23Z gschueler $
+#--------------------------------------------------------------------------
+
+@prefix d:  <http://www.opendepo.org/DepOnt#> .
+@prefix dsys:  <http://www.opendepo.org/DepOnt/System#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix protege: <http://protege.stanford.edu/system#>.
+@prefix :        <#> .
+
+#--------------------------------------------------------------------------
+# Object : base type
+#--------------------------------------------------------------------------
+
+dsys:Object rdf:type rdfs:Class;
+    rdfs:label "Object";
+    rdfs:comment "Base type";
+    rdfs:subClassOf rdfs:Resource.
+    
+    
+d:Resource rdf:type rdfs:Class;
+    rdfs:label "Resource";
+    rdfs:comment "Base for DepOnt Types (DepOnt namespace)";
+    rdfs:subClassOf dsys:Object.
+
+d:Reference rdf:type rdfs:Class;
+    rdfs:label "Reference";
+    rdfs:comment "Base for DepOnt References (DepOnt namespace)";
+    rdfs:subClassOf dsys:Object.
+
+d:singletonAllowedClasses rdf:type rdf:Property;
+    rdfs:label  "singletonAallowedClasses";
+    rdfs:comment "Only a single instance of the range Class is allowed as a resource.";
+    rdfs:domain     protege:OverridingProperty;
+    rdfs:range      rdfs:Class.
+ 
+#--------------------------------------------------------------------------
+# Serial ID support
+#--------------------------------------------------------------------------
+dsys:SerialIDAssignor rdf:type rdfs:Class;
+    rdfs:label "Serial ID Assignor";
+    rdfs:comment "A record of which serial IDs have been used";
+    rdfs:subClassOf dsys:Object.
+    
+dsys:next-serial-id rdf:type rdf:Property;
+    rdfs:label "next serial ID";
+    rdfs:comment "Next serial ID property of Serial ID Assignor";
+    rdfs:domain dsys:SerialIDAssignor;
+    rdfs:range rdfs:Literal.
+     
+#
+#--------------------------------------------------------------------------
+# Workbench Class
+#--------------------------------------------------------------------------
+#
+dsys:Workbench rdf:type rdfs:Class; 
+	rdfs:label "Workbench";
+	rdfs:comment "A an instance of a Workbench server";
+	rdfs:subClassOf dsys:Object.
+
+dsys:workbench-base-ns rdf:type rdf:Property;
+	rdfs:label "workbench-base-ns";
+	rdfs:comment "base Workbench name space";
+	rdfs:domain dsys:Workbench;
+	rdfs:range rdfs:Literal.
+
+dsys:project rdf:type rdf:Property;
+	rdfs:label "project";
+	rdfs:comment "references the KnowledgeMap";
+	rdfs:domain dsys:Workbench;
+	rdfs:range dsys:Project.
+	
+dsys:WorkbenchInst rdf:type dsys:Workbench;
+	rdfs:label "WorkbenchInst";
+	rdfs:comment "The Workbench server instance".
+	
+    
+#
+#--------------------------------------------------------------------------
+# Project Class (now synonymous with KnowledgeMap)
+#--------------------------------------------------------------------------
+#
+dsys:Project rdf:type rdfs:Class; 
+	rdfs:label "Project";
+	rdfs:comment "A project's knowledge repository";
+	rdfs:subClassOf dsys:Object.
+
+dsys:project-base-ns rdf:type rdf:Property;
+	rdfs:label "project-base-ns";
+	rdfs:comment "base project name space";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+dsys:objects-model-name rdf:type rdf:Property;
+	rdfs:label "objects-model-name";
+	rdfs:comment "Name of objects model";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+dsys:types-model-name rdf:type rdf:Property;
+	rdfs:label "types-model-name";
+	rdfs:comment "Name of types model";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+dsys:xforms-model-name rdf:type rdf:Property;
+	rdfs:label "xforms-model-name";
+	rdfs:comment "Name of transforms model";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+dsys:map-model-name rdf:type rdf:Property;
+	rdfs:label "KnowledgeMap-model-name";
+	rdfs:comment "Name of KnowledgeMap model";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+dsys:group-name rdf:type rdf:Property;
+	rdfs:label "Group-name";
+	rdfs:comment "Organizational URI suffix name";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+	
+dsys:project-description rdf:type rdf:Property;
+	rdfs:label "Project-description";
+	rdfs:comment "Description of a Project";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+dsys:project-patch-version rdf:type rdf:Property;
+	rdfs:label "project-patch-version";
+	rdfs:comment "patch version of a project";
+	rdfs:domain dsys:Project;
+	rdfs:range rdfs:Literal.
+
+
+#
+#--------------------------------------------------------------------------
+# Model Patch Classes
+#--------------------------------------------------------------------------
+#
+
+
+dsys:ProjectUpgradeBundle rdf:type rdfs:Class; 
+	rdfs:label "ProjectUpgradeBundle";
+	rdfs:comment "Wrapper for a sequence of Project Upgrade Change Sets";
+	rdfs:subClassOf dsys:Object.
+	
+dsys:ProjectUpgradeBundleInst rdf:type dsys:ProjectUpgradeBundle; 
+	rdfs:label "ProjectUpgradeBundleInst";
+	rdfs:comment "Singleton Instance for a sequence of Project Upgrade Change Sets".
+
+dsys:ProjectUpgradeChangeSet rdf:type rdfs:Class; 
+	rdfs:label "ProjectUpgradeChangeSet";
+	rdfs:comment "Set of Project Upgrade Changes";
+	rdfs:subClassOf dsys:Object.	
+
+dsys:ProjectUpgradeChange rdf:type rdfs:Class; 
+	rdfs:label "ProjectUpgradeChange";
+	rdfs:comment "A single project upgrade change";
+	rdfs:subClassOf dsys:Object.
+
+dsys:change-sets rdf:type rdf:Property;
+	rdfs:label "change-sets";
+	rdfs:comment "the sequence of ChangeSets for a ProjectUpgradeBundle";
+	rdfs:domain dsys:ProjectUpgradeBundle;
+	rdfs:range rdf:Seq.	
+
+dsys:change-version-number rdf:type rdf:Property;
+	rdfs:label "change-version-number";
+	rdfs:comment "The version number for a ChangeSet";
+	rdfs:domain dsys:ProjectUpgradeChangeSet;
+	rdfs:range rdfs:Literal.	
+
+dsys:change-version-date rdf:type rdf:Property;
+	rdfs:label "change-version-date";
+	rdfs:comment "The creation date for a ChangeSet";
+	rdfs:domain dsys:ProjectUpgradeChangeSet;
+	rdfs:range rdfs:Literal.
+	
+dsys:change-creator rdf:type rdf:Property;
+	rdfs:label "change-creator";
+	rdfs:comment "The author for a ChangeSet";
+	rdfs:domain dsys:ProjectUpgradeChangeSet;
+	rdfs:range rdfs:Literal.
+	
+dsys:changes rdf:type rdf:Property;
+	rdfs:label "changes";
+	rdfs:comment "The sequence of Changes for a ChangeSet";
+	rdfs:domain dsys:ProjectUpgradeChangeSet;
+	rdfs:range rdf:Seq.
+	
+dsys:change-operation rdf:type rdf:Property;
+	rdfs:label "change-operation";
+	rdfs:comment "The name of the change operation for a Change";
+	rdfs:domain dsys:ProjectUpgradeChange;
+	rdfs:range rdfs:Literal.
+	
+dsys:change-target-model rdf:type rdf:Property;
+	rdfs:label "change-target-model";
+	rdfs:comment "The target model name for a Change.";
+	rdfs:domain dsys:ProjectUpgradeChange;
+	rdfs:range rdfs:Literal.
+	
+dsys:change-model rdf:type rdf:Property;
+	rdfs:label "change-model";
+	rdfs:comment "The reified model used by the Change, as a rdf:Bag of rdf:Statement nodes";
+	rdfs:domain dsys:ProjectUpgradeChange;
+	rdfs:range rdf:Bag.
+	
+dsys:change-resource rdf:type rdf:Property;
+	rdfs:label "change-resource";
+	rdfs:comment "A resource in the change model or target model.";
+	rdfs:domain dsys:ProjectUpgradeChange;
+	rdfs:range rdfs:Resource.
+#
+#--------------------------------------------------------------------------
+# Transform Class
+#--------------------------------------------------------------------------
+#
+d:Transform rdf:type rdfs:Class; 
+	rdfs:label "Transform";
+	rdfs:comment "A definition of a Transform (DepOnt namespace)";
+	rdfs:subClassOf dsys:Object.
+
+
+d:output-type rdf:type rdf:Property;
+	rdfs:label "Output-Type";
+	rdfs:comment "MIME type of transformed output (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal.
+
+
+d:context-direction rdf:type rdf:Property;
+	rdfs:label "Context Direction";
+	rdfs:comment "Direction constraint for a context (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal ;
+	protege:allowedValues "internal" , "external" , "both";
+	protege:maxCardinality "1" ;
+	protege:range "symbol" .
+
+d:context-proximity rdf:type rdf:Property;
+	rdfs:label "Context Proximity";
+	rdfs:comment "Proximity constraint for a context (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal ;
+	protege:allowedValues "1" , "2" , "3";
+	protege:maxCardinality "1" ;
+	protege:range "symbol" .
+
+d:context-target rdf:type rdf:Property;
+	rdfs:label "Context Target";
+	rdfs:comment "Target instance for a context (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range d:Resource.
+
+d:context-target-serial rdf:type rdf:Property;
+	rdfs:label "Context Target Serial";
+	rdfs:comment "Serial of the Target instance";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal.
+
+d:output-filename rdf:type rdf:Property;
+	rdfs:label "Output Filename";
+	rdfs:comment "Filename for transform output result (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal.
+
+
+d:template-filename rdf:type rdf:Property;
+	rdfs:label "Template Filename";
+	rdfs:comment "Filename for transform template (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal.
+
+d:template-type rdf:type rdf:Property;
+	rdfs:label "Template Type";
+	rdfs:comment "Type of transform for template (DepOnt namespace)";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal;
+	protege:allowedValues "xsl", "simple";
+	protege:maxCardinality "1";
+	protege:range "symbol".
+
+d:template-serial rdf:type rdf:Property;
+	rdfs:label "Template Serial";
+	rdfs:comment "Serial of Template File";
+	rdfs:domain d:Transform;
+	rdfs:range rdfs:Literal.
+
+d:management-view rdf:type rdf:Property;
+      rdfs:label "isManagementView" ;
+      rdfs:comment "Whether the Transform is a management view or not" ;
+      rdfs:domain d:Transform ;
+      rdfs:range rdfs:boolean ;
+      protege:maxCardinality "1" .
+
+#
+#--------------------------------------------------------------------------
+# Version History
+#--------------------------------------------------------------------------
+#
+dsys:Version-History rdf:type rdfs:Class;
+	rdfs:label "Version History";
+	rdfs:comment "Version History definition for a resource";
+	rdfs:subClassOf dsys:Object.
+
+dsys:Revision rdf:type rdfs:Class;
+	rdfs:label "Revision";
+	rdfs:comment "Revision of some Version History";
+	rdfs:subClassOf dsys:Object.
+
+dsys:Null-Revision rdf:type dsys:Revision;
+	rdfs:label "Null-Revision";
+	rdfs:comment "End of Revision list";
+	dsys:revision-serial "0".
+
+dsys:version-history rdf:type rdf:Property;
+	rdfs:label "Version History";
+	rdfs:comment "Version History of an Object";
+	rdfs:domain dsys:Object;
+	rdfs:range dsys:Version-History.
+
+dsys:revision rdf:type rdf:Property;
+	rdfs:label "Revision";
+	rdfs:comment "Revision of a Version History";
+	rdfs:domain dsys:Version-History;
+	rdfs:range dsys:Revision.
+
+dsys:head-revision rdf:type rdf:Property;
+	rdfs:label "Head Revision";
+	rdfs:comment "Head Revision of a Version History";
+	rdfs:domain dsys:Version-History;
+	rdfs:range dsys:Revision.
+
+dsys:revision-serial rdf:type rdf:Property;
+	rdfs:label "Revision Serial Number";
+	rdfs:comment "Serial Number of a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal.
+
+dsys:revision-comment rdf:type rdf:Property;
+	rdfs:label "Revision Comment";
+	rdfs:comment "Comment for a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal.
+
+dsys:revision-author rdf:type rdf:Property;
+	rdfs:label "Revision Author";
+	rdfs:comment "Author of a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal.
+
+dsys:revision-date rdf:type rdf:Property;
+	rdfs:label "Revision Date";
+	rdfs:comment "Date of a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal.
+
+dsys:revision-timestamp rdf:type rdf:Property;
+	rdfs:label "revision-timestamp";
+	rdfs:comment "Integer timestamp of a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal.
+
+dsys:revision-tag rdf:type rdf:Property;
+	rdfs:label "Revision-Tag";
+	rdfs:comment "Named Tag of a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal.
+
+dsys:revision-type rdf:type rdf:Property;
+	rdfs:label "Revision-Operation";
+	rdfs:comment "General type of the revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range rdfs:Literal;
+	protege:allowedValues "modify" , "create" , "delete", "lock", "unlock";
+	protege:maxCardinality "1" ;
+	protege:range "symbol" .
+
+dsys:previous-revision rdf:type rdf:Property;
+	rdfs:label "Previous Revision";
+	rdfs:comment "Previous Revision of a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range dsys:Revision.
+
+dsys:Revision-Statement rdf:type rdfs:Class;
+	rdfs:label "Revision-Statement";
+	rdfs:comment "Reified Statement of an Object";
+	rdfs:subClassOf rdf:Statement.
+
+dsys:revision-statement rdf:type rdf:Property;
+	rdfs:label "Revision-Statement";
+	rdfs:comment "Reified Statement for a Revision";
+	rdfs:domain dsys:Revision;
+	rdfs:range dsys:Revision-Statement.
+
+dsys:revision-predicate rdf:type rdf:Property;
+	rdfs:label "Revision-Predicate";
+	rdfs:comment "Predicate of a Revision-Statement";
+	rdfs:domain dsys:Revision-Statement;
+	rdfs:range rdf:Property.
+
+dsys:revision-object rdf:type rdf:Property;
+	rdfs:label "Revision-Object";
+	rdfs:comment "Object of a Revision-Statement";
+	rdfs:domain dsys:Revision-Statement;
+	rdfs:range rdfs:Resource.
+	
+# properties entailed by the generic rules reasoner
+
+dsys:last-modified rdf:type rdf:Property;
+	rdfs:label "last-modified";
+	rdfs:comment "Last Modified Date of any resource";
+	rdfs:domain dsys:Object;
+	rdfs:range rdfs:Literal.
+	
+dsys:creation-date rdf:type rdf:Property;
+	rdfs:label "creation-date";
+	rdfs:comment "Creation Date of any resource";
+	rdfs:domain dsys:Object;
+	rdfs:range rdfs:Literal.
+	
+dsys:last-author rdf:type rdf:Property;
+	rdfs:label "last-author";
+	rdfs:comment "Last Author of any resource";
+	rdfs:domain dsys:Object;
+	rdfs:range rdfs:Literal.
+	
+dsys:last-comment rdf:type rdf:Property;
+	rdfs:label "last-comment";
+	rdfs:comment "Last Comment of any resource";
+	rdfs:domain dsys:Object;
+	rdfs:range rdfs:Literal.
+	
+dsys:last-revision-type rdf:type rdf:Property;
+	rdfs:label "last-revision-type";
+	rdfs:comment "Last Type of change to any resource";
+	rdfs:domain dsys:Object;
+	rdfs:range rdfs:Literal.
+	
+dsys:original-author rdf:type rdf:Property;
+	rdfs:label "original-author";
+	rdfs:comment "original-author of any resource";
+	rdfs:domain dsys:Object;
+	rdfs:range rdfs:Literal.
+	
+#end of entailed properties
+
+# probably superfluous since the subject of a Revision is known
+dsys:revision-subject rdf:type rdf:Property;
+	rdfs:label "Revision-Subject";
+	rdfs:comment "Subject of a Revision-Statement";
+	rdfs:domain dsys:Revision-Statement;
+	rdfs:range dsys:Object.
+
+# convenience for saying "<revision target> d:resources ?inst"
+dsys:revision-resources rdf:type rdf:Property;
+	rdfs:label "Revision-Resources";
+	rdfs:comment "Simple Reification of a Resource of another Resource";
+	rdfs:domain dsys:Revision;
+	rdfs:range d:Resource.
+
+#
+#--------------------------------------------------------------------------
+# Project Version History
+#--------------------------------------------------------------------------
+#
+
+dsys:Project-Revision rdf:type rdfs:Class;
+	rdfs:label "Project Revision";
+	rdfs:comment "Revision of a Project";
+	rdfs:subClassOf dsys:Revision.
+
+dsys:instance-revision rdf:type rdf:Property;
+	rdfs:label "Instance Revision";
+	rdfs:comment "Revision in the Project";
+	rdfs:domain dsys:Project-Revision;
+	rdfs:range dsys:Revision.
+	
+dsys:object-revision rdf:type rdf:Property;
+	rdfs:label "Object Revision";
+	rdfs:comment "Revision of an Object in the Project";
+	rdfs:subPropertyOf dsys:instance-revision;
+	rdfs:domain dsys:Project-Revision;
+	rdfs:range dsys:Revision.
+	
+dsys:type-revision rdf:type rdf:Property;
+	rdfs:label "Type Revision";
+	rdfs:comment "Revision of a Type in the Project";
+	rdfs:subPropertyOf dsys:instance-revision;
+	rdfs:domain dsys:Project-Revision;
+	rdfs:range dsys:Revision.
+	
+dsys:transform-revision rdf:type rdf:Property;
+	rdfs:label "Transform Revision";
+	rdfs:comment "Revision of a Transform in the Project";
+	rdfs:subPropertyOf dsys:instance-revision;
+	rdfs:domain dsys:Project-Revision;
+	rdfs:range dsys:Transform-Revision.
+
+#
+#--------------------------------------------------------------------------
+# Document Version History
+#--------------------------------------------------------------------------
+#
+d:Document rdf:type rdfs:Class;
+	rdfs:label "Document";
+	rdfs:comment "A document resource";
+	rdfs:subClassOf d:Object.
+
+dsys:Document-Version-History rdf:type rdfs:Class;
+	rdfs:label "Document Version History";
+	rdfs:comment "Version History of a Document";
+	rdfs:subClassOf dsys:Version-History.
+
+dsys:Document-Revision rdf:type rdfs:Class;
+	rdfs:label "Document Revision";
+	rdfs:comment "Revision of a Document object";
+	rdfs:subClassOf dsys:Revision.
+
+d:document-file-name rdf:type rdf:Property;
+	rdfs:label "Document File Name";
+	rdfs:comment "Name of a file referenced by Document Version History";
+	rdfs:domain d:Document;
+	rdfs:range rdfs:Literal.
+
+d:document-file-contents rdf:type rdf:Property;
+	rdfs:label "Document File Contents";
+	rdfs:comment "Contents of a file revision";
+	rdfs:domain d:Document;
+	rdfs:range rdfs:Literal.
+
+d:document-file-size rdf:type rdf:Property;
+	rdfs:label "Document File Size";
+	rdfs:comment "Size of a contents of a file revision";
+	rdfs:domain d:Document;
+	rdfs:range rdfs:Literal.
+
+d:document-file-last-modified rdf:type rdf:Property;
+	rdfs:label "Document File Last Modified";
+	rdfs:comment "Last Modified date of a file revision";
+	rdfs:domain d:Document;
+	rdfs:range rdfs:Literal.
+
+d:document-file-created rdf:type rdf:Property;
+	rdfs:label "Document File Created";
+	rdfs:comment "Create date of a file revision";
+	rdfs:domain d:Document;
+	rdfs:range rdfs:Literal.
+
+#
+#--------------------------------------------------------------------------
+# Transform Version History
+#--------------------------------------------------------------------------
+#
+
+dsys:Transform-Revision rdf:type rdfs:Class;
+	rdfs:label "Transform Revision";
+	rdfs:comment "Revision of a Transform object";
+	rdfs:subClassOf dsys:Revision.
+
+
+
+#
+#--------------------------------------------------------------------------
+# Pattern
+#--------------------------------------------------------------------------
+#
+
+d:Pattern rdf:type rdfs:Class;
+	rdfs:label "Pattern";
+	rdfs:comment "Assembly Pattern object";
+	rdfs:subClassOf dsys:Object.
+
+d:pattern-proximity rdf:type rdf:Property;
+    rdfs:label "pattern-proximity";
+    rdfs:comment "Proximity for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Literal.
+    
+d:pattern-business-group rdf:type rdf:Property;
+    rdfs:label "pattern-business-group";
+    rdfs:comment "Business Group Name for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Literal.
+    
+d:pattern-technical-group rdf:type rdf:Property;
+    rdfs:label "pattern-technical-group";
+    rdfs:comment "Technical Group for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Literal.
+
+d:pattern-maintainer-name rdf:type rdf:Property;
+    rdfs:label "pattern-maintainer-name";
+    rdfs:comment "Name of the Maintainer for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Literal.
+
+d:pattern-maintainer-address rdf:type rdf:Property;
+    rdfs:label "pattern-maintainer-address";
+    rdfs:comment "Address for the Maintainer for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Literal.
+
+
+d:pattern-direction rdf:type rdf:Property;
+    rdfs:label "pattern-direction";
+    rdfs:comment "Direction for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Literal.
+    
+d:pattern-target rdf:type rdf:Property;
+    rdfs:label "pattern-target";
+    rdfs:comment "Target Instance for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range d:Resource.
+    
+d:pattern-resources rdf:type rdf:Property;
+    rdfs:label "pattern-resources";
+    rdfs:comment "Instances for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range d:Resource.
+    
+d:pattern-resources-public rdf:type rdf:Property;
+    rdfs:label "pattern-resources-public";
+    rdfs:comment "Public Instances for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range d:Resource.
+    
+d:pattern-types rdf:type rdf:Property;
+    rdfs:label "pattern-types";
+    rdfs:comment "Types for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Class.
+    
+d:pattern-xforms rdf:type rdf:Property;
+    rdfs:label "pattern-xforms";
+    rdfs:comment "Transforms for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range d:Transform.
+    
+d:pattern-modules rdf:type rdf:Property;
+    rdfs:label "pattern-modules";
+    rdfs:comment "Modules for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range d:Module.
+    
+d:pattern-other-resources rdf:type rdf:Property;
+    rdfs:label "pattern-other-resource";
+    rdfs:comment "Other objects for the Pattern";
+    rdfs:domain d:Pattern;
+    rdfs:range rdfs:Resource.
+    
+d:pattern-resource-type rdf:type rdf:Property;
+    rdfs:label "pattern-resource-type";
+    rdfs:comment "Type info for other resource of a pattern";
+    rdfs:domain rdfs:Resource;
+    rdfs:range rdfs:Literal.
+    
+    
+#
+#--------------------------------------------------------------------------
+# Tags
+#--------------------------------------------------------------------------
+#
+
+d:Tag a rdfs:Class ;
+    rdfs:subClassOf rdfs:Resource ;
+    rdfs:label "Tag";
+    d:order d:Tag ;
+    rdfs:comment "a tag".
+    
+    
+d:tag a rdf:Property ;
+    rdfs:label "tag" ;
+    rdfs:domain d:Resource ;
+    rdfs:range rdfs:Literal .
+    
+d:resource-tag a rdf:Property ;
+    rdfs:subPropertyOf d:tag ;
+    rdfs:domain d:Assembly .
+    
+d:referrer-tag a rdf:Property ;
+    rdfs:subPropertyOf d:tag .
+
+
+#
+#--------------------------------------------------------------------------
+# Attributes
+#--------------------------------------------------------------------------
+#
+
+d:Attribute a rdfs:Class;
+    rdfs:subClassOf rdfs:Resource;
+    rdfs:label "Attribute";
+    rdfs:comment "an attribute" .
+
+d:attribute a rdf:Property;
+    rdfs:label "attribute";
+    rdfs:domain rdfs:Class;
+    rdfs:comment "The attribute of a Type";
+    rdfs:range d:Attribute .
+
+d:attribute-property a rdf:Property;
+    rdfs:label "attribute-property";
+    rdfs:domain d:Attribute;
+    rdfs:comment "The property referenced by the Attribute.";
+    rdfs:range rdf:Property .
+
+d:AttributeDefault a rdfs:Class;
+    rdfs:subClassOf rdfs:Resource;
+    rdfs:label "AttributeDefault";
+    rdfs:comment "default value for an attribute".
+
+d:attribute-default a rdf:Property;
+    rdfs:label "attribute-default";
+    rdfs:domain rdfs:Class;
+    rdfs:comment "A default value node for an imported attribute.";
+    rdfs:range d:AttributeDefault.
+
+d:attribute-default-value a rdf:Property;
+    rdfs:label "attribute-default-value";
+    rdfs:domain d:AttributeDefault;
+    rdfs:comment "The default value.";
+    rdfs:range rdfs:Literal.

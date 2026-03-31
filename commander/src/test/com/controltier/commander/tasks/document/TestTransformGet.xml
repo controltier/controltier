@@ -1,0 +1,34 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="ResourceUpdate" default="execute" basedir=".">
+
+   <taskdef name="template-create" classname="com.controltier.commander.tasks.document.TemplateCreate"/>
+   <taskdef name="transform-get" classname="com.controltier.commander.tasks.document.TransformGet"/>
+   
+   <property name="resource.project" value="Balogna"/>
+   <property name="templateFile" value="testTemplate.xsl"/>
+   <property name="existingfile" value="testTemplate.xsl"/>
+   <property name="resource.dir" value="temp"/>
+   <property name="resource.name" value="test"/>
+   <property name="viewdoc.server" value="http://localhost:8080/itnav/"/>
+   <property name="resource.mapref-uri" value="http://www.opendepo.org/DepOnt#Balogna_0"/>
+   <target name="execute">
+
+	   <!--
+        		create the transform definition
+   	 -->
+         <transform-get serverUrl="${viewdoc.server}" 
+                project="${resource.project}"
+		resultproperty="rs"
+		comment="something re this update"
+		passfile="ad-pass.txt"
+		xmlpropertyfile="${resource.dir}/var/${resource.name}.properties">
+                <entityreference maprefuri="${resource.mapref-uri}"/>
+		<document file="something.conf" dir="/${resource.project}/publish" type="text-plain"/>
+	</transform-get>
+      
+   </target> 
+</project> 

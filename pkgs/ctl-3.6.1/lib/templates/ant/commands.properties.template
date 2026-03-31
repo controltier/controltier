@@ -1,0 +1,6 @@
+# commands.properties 
+#
+#command.command-name.command-type=ant
+#command.command-name.controller=@module.name@
+#command.command-name.doc=command description
+#command.command-name.private-access=false

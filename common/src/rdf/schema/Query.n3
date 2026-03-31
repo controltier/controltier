@@ -1,0 +1,75 @@
+#
+#--------------------------------------------------------------------------
+# Query schema
+# 
+# $Id: Query.n3 7769 2008-02-07 00:50:23Z gschueler $
+#--------------------------------------------------------------------------
+
+@prefix d:  <http://www.opendepo.org/DepOnt#> .
+@prefix dsys:  <http://www.opendepo.org/DepOnt/System#> .
+@prefix dq:  <http://www.opendepo.org/DepOnt/System/Query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix :        <#> .
+
+
+#--------------------------------------------------------------------------
+# Query type
+#--------------------------------------------------------------------------
+
+dq:Restrictable rdf:type rdfs:Class;
+    rdfs:label "Restrictable";
+    rdfs:comment "Restrictable part of a query";
+    rdfs:subClassof rdfs:Resource.
+    
+dq:Query rdf:type rdfs:Class;
+    rdfs:label "Query";
+    rdfs:comment "Query structure base";
+    rdfs:subClassof dq:Restrictable.
+
+dq:restriction rdf:type rdf:Property;
+    rdfs:label  "restriction";
+    rdfs:comment "Restriction for a Query or Relation Restriction";
+    rdfs:domain     dq:Restrictable;
+    rdfs:range      dq:Restriction.
+
+dq:Restriction rdf:type rdfs:Class;
+    rdfs:label "Restriction";
+    rdfs:comment "Query Restriction";
+    rdfs:subClassof rdfs:Resource.
+    
+dq:RelationRestriction rdf:type rdfs:Class;
+    rdfs:label "Restriction";
+    rdfs:comment "Query Restriction";
+    rdfs:subClassof dq:Restriction;
+    rdfs:subClassOf dq:Restrictable.
+    
+dq:restriction-property rdf:type rdf:Property;
+    rdfs:label  "restriction-property";
+    rdfs:comment "Property being restricted";
+    rdfs:domain     dq:Restriction;
+    rdfs:range      rdf:Property.
+
+dq:restriction-value rdf:type rdf:Property;
+    rdfs:label  "restriction-value";
+    rdfs:comment "Value of the restriction";
+    rdfs:domain     dq:Restriction;
+    rdfs:range      rdfs:Resource.    
+    
+dq:restriction-reverse rdf:type rdf:Property;
+    rdfs:label  "restriction-reverse";
+    rdfs:comment "Reverse the direction of the restriction for relationship restrictions";
+    rdfs:domain     dq:Restriction;
+    rdfs:range      rdf:Literal.
+    
+dq:restriction-negate rdf:type rdf:Property;
+    rdfs:label  "restriction-negate";
+    rdfs:comment "Negate the operator of the restriction";
+    rdfs:domain     dq:Restriction;
+    rdfs:range      rdf:Literal.    
+    
+dq:restriction-operator rdf:type rdf:Property;
+    rdfs:label  "restriction-operator";
+    rdfs:comment "Operator of the restriction. =,~,<,>";
+    rdfs:domain     dq:Restriction;
+    rdfs:range      rdf:Literal.

@@ -1,0 +1,171 @@
+<!--
+  -->
+<project name="TestBatch" default="execute" basedir=".">
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+
+
+    <taskdef name="change-package-dependencies" classname="com.controltier.commander.tasks.resource.ChangePackageDependencies"/>
+<!--    <typedef name="resource-choice" classname="com.controltier.commander.types.ResourceChoice"/>-->
+<!--    <typedef name="prop" classname="com.controltier.commander.types.PropertyDef"/>-->
+
+
+    <property name="project.name" value="rhdev"/>
+<!--    <property name="context.mapref" value="http://www.controltier.com/dev/greg/ct/rhdev/Objects#obj_feb"/>-->
+    <property name="context.mapref" value="http://www.controltier.com/dev/greg/ct/rhdev/Objects#obj_88f"/>
+<!--    <property name="opts.version" value="200608241612"/>-->
+    <property name="opts.version" value="200608171132"/>
+<!--    <property name="opts.version" value="20060818"/>-->
+<!--    <property name="opts.version" value="20060721"/>-->
+<!--    <property name="opts.packagetype" value="RH_web"/>-->
+<!--    <property name="opts.packagetype" value="RH_oracle_import"/>-->
+    <property name="opts.packagetype" value="Package"/>
+<!--    <property name="opts.deploymenttype" value="RHRdbSchema"/>-->
+    <property name="opts.deploymenttype" value="RHAtgServerCollection"/>
+
+    <target name="execute">
+<!--        <echo>project: ${project.name}</echo>-->
+
+        <change-package-dependencies
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult"
+            comment="My Comment"
+            maprefUri="${context.mapref}"
+            packageType="${opts.packagetype}"
+            deploymentType="${opts.deploymenttype}"
+            version="${opts.version}"
+            failIfUnmatched="false"
+            propertiesPrefix="changedeps.input."
+            />
+
+
+        <if>
+            <equals arg1="1" arg2="${myResult}"/>
+            <then>
+<!--                display the allowed and current dependency trees-->
+                <echo level="info">__________________________</echo>
+                <echo level="info">Allowed ${opts.packagetype} dependencies with version=~${opts.version}</echo>
+                <displayTree prefix="allowed"/>
+                <echo level="info">__________________________</echo>
+                <echo level="info">Current ${opts.packagetype} dependencies with version=~${opts.version}</echo>
+                <displayTree prefix="current" short="true"/>
+                <echo level="info">__________________________</echo>
+                <!--
+                <echo level="info">Unmatched ${opts.packagetype} dependencies with version=~${opts.version}</echo>
+                <displayTree prefix="unmatched" />
+                <echo level="info">__________________________</echo>
+                -->
+
+             <echo>[${changedeps.input.unmatched.size}] Deployments with unmatched dependencies.  Please choose from multiple matching package instances.</echo>
+                <if>
+                    <isset property="changedeps.input.unmatched.list"/>
+                    <then>
+                        <for list="${changedeps.input.unmatched.list}" param="depId" >
+                            <sequential>
+                                <var name="dep.name" unset="true"/>
+                                <propertycopy name="dep.name" from="changedeps.input.unmatched.@{depId}.name"/>
+                                <var name="dep.type" unset="true"/>
+                                <propertycopy name="dep.type" from="changedeps.input.unmatched.@{depId}.resourceType"/>
+                                <var name="ptypes.list" unset="true"/>
+                                <propertycopy name="ptypes.list" from="changedeps.input.unmatched.@{depId}.typeNames.list"/>
+                                <for list="${ptypes.list}" param="ptype">
+                                    <sequential>
+                                        <var name="packages.list" unset="true"/>
+                                        <var name="packages.size" unset="true"/>
+                                        <propertycopy name="packages.list" from="changedeps.input.unmatched.@{depId}.packageType.@{ptype}.entities.list"/>
+                                        <propertycopy name="packages.size" from="changedeps.input.unmatched.@{depId}.packageType.@{ptype}.entities.size"/>
+                                        <echo level="info">Deployment (${dep.type}) ${dep.name} has [${packages.size}] choices for @{ptype}</echo>
+                                        <input validargs="${packages.list}" addproperty="changedeps.input.choice.@{depId}.@{ptype}">Pick a '@{ptype}' resource to use for "${dep.name}" (${dep.type}):</input>
+                                    </sequential>
+                                </for>
+                            </sequential>
+                        </for>
+
+
+                        <change-package-dependencies
+                            serverUrl="http://localhost:8080/itnav/"
+                            project="${project.name}"
+                            resultproperty="myResult"
+                            comment="My Comment"
+                            maprefUri="${context.mapref}"
+                            packageType="${opts.packagetype}"
+                            deploymentType="${opts.deploymenttype}"
+                            version="${opts.version}"
+                            failIfUnmatched="true"
+                            propertiesPrefix="changedeps.input."
+                            userInputAcquired="true"
+                            />
+
+
+                    </then>
+                </if>
+
+            </then>
+            <else>
+                <echo>Request succeeded.</echo>
+
+            </else>
+        </if>
+
+
+    </target>
+
+    <macrodef name="displayTree">
+        <attribute name="prefix"/>
+        <attribute name="short" default="false" />
+        <sequential>
+            <var name="id.list" unset="true"/>
+            <propertycopy name="id.list" from="changedeps.input.@{prefix}.list"/>
+            <var name="obj.name" unset="true"/>
+            <propertycopy name="obj.name" from="changedeps.input.@{prefix}.resourceName"/>
+            <var name="obj.type" unset="true"/>
+            <propertycopy name="obj.type" from="changedeps.input.@{prefix}.resourceType"/>
+
+            <echo level="info">(${obj.type}) ${obj.type}</echo>
+            <echo level="info"> |</echo>
+            <echo level="info"> |-deployments</echo>
+            <for list="${id.list}" param="depId">
+                <sequential>
+                    <echo level="info"> | </echo>
+                    <var name="dep.name" unset="true"/>
+                    <propertycopy name="dep.name" from="changedeps.input.@{prefix}.@{depId}.name"/>
+                    <var name="dep.type" unset="true"/>
+                    <propertycopy name="dep.type" from="changedeps.input.@{prefix}.@{depId}.resourceType"/>
+                    <echo level="info"> |--(${dep.type}) ${dep.name}</echo>
+                    <echo level="info"> |   |</echo>
+                    <echo level="info"> |   |--packages (${opts.packagetype})</echo>
+                    <var name="ptypes.list" unset="true"/>
+                    <propertycopy name="ptypes.list" from="changedeps.input.@{prefix}.@{depId}.typeNames.list"/>
+                    <for list="${ptypes.list}" param="ptype">
+                        <sequential>
+                            <var name="packages.list" unset="true"/>
+                            <var name="packages.size" unset="true"/>
+                            <propertycopy name="packages.list" from="changedeps.input.@{prefix}.@{depId}.packageType.@{ptype}.entities.list"/>
+                            <propertycopy name="packages.size" from="changedeps.input.@{prefix}.@{depId}.packageType.@{ptype}.entities.size"/>
+
+                            <if>
+                                <equals arg1="true" arg2="@{short}"/>
+                                <then>
+                                    <echo level="info"> |       |--(@{ptype}) ${packages.list}</echo>
+                                </then>
+                                <else>
+                                    <echo level="info"> |       |</echo>
+                                    <echo level="info"> |       |--(@{ptype})</echo>
+                                    <for list="${packages.list}" param="pname">
+                                        <sequential>
+                                            <echo level="info"> |       |    |--@{pname}</echo>
+                                        </sequential>
+                                    </for>
+                                </else>
+                            </if>
+
+                        </sequential>
+                    </for>
+                </sequential>
+            </for>
+
+
+        </sequential>
+    </macrodef>
+</project>

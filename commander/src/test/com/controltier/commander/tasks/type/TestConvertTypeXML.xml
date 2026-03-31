@@ -1,0 +1,32 @@
+<!--
+  Tests the SetTypeConstraint class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="TestConvertTypeXML" default="execute" basedir=".">
+
+
+    <taskdef  name="converttypexml" classname="com.controltier.commander.tasks.type.ConvertTypeXML"/>
+
+    <property name="DIR" value="~/devel/ctier/commander"/>
+
+    <target name="execute">
+
+        <converttypexml
+            to="xml"
+            typerdf="${DIR}/type.rdf"
+            modulerdf="${DIR}/module.rdf"
+            outfile="${DIR}/type.xml"
+            rdfformat="RDF/XML"
+            />
+
+        <converttypexml
+            to="rdf"
+            typexml="${DIR}/type.xml"
+            outmodulerdf="${DIR}/outmodule.rdf"
+            outtyperdf="${DIR}/outtype.rdf"
+            rdfformat="RDF/XML-ABBREV"
+            />
+
+    </target>
+</project>

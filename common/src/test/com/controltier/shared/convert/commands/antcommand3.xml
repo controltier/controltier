@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    Command Module:   @command.controller@
+    Command Name:     @command.name@
+    Command Template: @command.template@
+    Description:      @command.description@
+    Author:           @command.user@
+    Created:          @command.create.date@
+-->
+<project xmlns:ax="antlib:com.idaremedia.antx" name="antcommand1" default="execute">  
+  <description>test ant command with embedded implementation</description>  
+  <taskdef resource="com/idaremedia/antx/antlib.xml" uri="ax:/antx.idaremedia.com"/>  
+  <property name="command.name" value="antcommand1"/>  
+  <import file="${module.dir}/lib/command.xml"/>  
+  <!--
+        -execute - Runs the handler implementation
+      -->  
+  <target name="-execute" description="Runs the handler implementation"> 
+    <echo>This should be overwritten</echo>
+    <echo>This is also invalid</echo>
+  </target>
+    <target name="elf" description="Something elf">
+        <echo>This target should exist</echo>
+    </target>
+  <target name="-getopts" depends="-pre-opts">
+    <get-opts failonerror="true" usageProperty="getopts.usage" errorProperty="getopts.error" optsValue="${cmd.line}">
+      <opt parameter="param1z" description="the filef fname" required="true" property="opts.padm1" type="string" default=""/>
+      <opt parameter="param2d" description="the indstallation root" required="false" property="opts.aaram2" type="boolean" default="" defaultproperty="lemmings"/>
+      <opt parameter="param33" description="the aother opt root" required="false" property="opts.pardm3" type="string" default="elf"/>
+    </get-opts>
+  </target> 
+</project>

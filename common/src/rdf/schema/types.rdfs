@@ -1,0 +1,859 @@
+<rdf:RDF
+    xmlns:d="http://www.opendepo.org/DepOnt#"
+    xmlns:dsys="http://www.opendepo.org/DepOnt/System#"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:protege="http://protege.stanford.edu/system#" >
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#statistics">
+    <rdfs:label>statistics</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Statistic"/>
+  </rdf:Description>
+    <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#ctl-base">
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:label>ctl-base</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+        <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+        <protege:maxCardinality>1</protege:maxCardinality>
+        <rdfs:comment>CTL Base Path of the Node</rdfs:comment>
+    </rdf:Description>
+    <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#ctl-home">
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:label>ctl-home</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+        <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+        <protege:maxCardinality>1</protege:maxCardinality>
+        <rdfs:comment>CTL Home Path of the Node</rdfs:comment>
+    </rdf:Description>
+    <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#ctl-username">
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:label>ctl-username</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+        <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+        <protege:maxCardinality>1</protege:maxCardinality>
+        <rdfs:comment>Username for connection to the Node</rdfs:comment>
+    </rdf:Description>
+    <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#ctl-password">
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:label>ctl-password</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+        <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+        <protege:maxCardinality>1</protege:maxCardinality>
+        <rdfs:comment>Password for connection to the Node</rdfs:comment>
+    </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#os-arch">
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>os-arch</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:comment>Operating System Architecture</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#os-family">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>os-family</rdfs:label>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:allowedValues>windows</protege:allowedValues>
+    <rdfs:comment>Operating System Family</rdfs:comment>
+    <protege:range>symbol</protege:range>
+    <protege:allowedValues>unix</protege:allowedValues>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#hostname">
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:comment>the nodename may be a name that the system is known by to a communications network</rdfs:comment>
+    <rdfs:label>hostname</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#controller">
+    <rdfs:comment>Command module that carries out command
+      operations. Command module corresponds to the type of the
+      managed-entity to which the command is associated.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>controller</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Command"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#references">
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <rdfs:label>references</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Deployment">
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Deployment_references"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <protege:role>concrete</protege:role>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Deployment_referrers"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Deployment_resources"/>
+    <rdfs:label>Deployment</rdfs:label>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Deployment_manages-deployments"/>
+    <rdfs:comment>An application deployment</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Deployment_resources">
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#FilePath"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#DeploymentSetting"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Node_resources">
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#NodeSetting"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Service">
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Service_resources"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:comment>A software service deployment</rdfs:comment>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Service"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Service_referrers"/>
+    <protege:role>concrete</protege:role>
+    <rdfs:label>Service</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Node">
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:label>Node</rdfs:label>
+    <rdfs:comment>A machine hosting application deployments</rdfs:comment>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Node_referrers"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Node_resources"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:role>concrete</protege:role>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-repo-url">
+    <rdfs:comment>URL of the Package distribution file in the repository.</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>package-repo-url</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Setting">
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Setting_settingValueEncrypted"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:label>Setting</rdfs:label>
+    <rdfs:comment>Generic configuration setting</rdfs:comment>
+  </rdf:Description>
+
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#NodeSetting">
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Setting_settingValueEncrypted"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdfs:label>NodeSetting</rdfs:label>
+    <rdfs:comment>Generic Node setting</rdfs:comment>
+  </rdf:Description>
+
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#NodeSetting_referrers">
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+  </rdf:Description>
+
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Builder_referrers">
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Updater"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Builder"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Site_referrers">
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Updater"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Site"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#deployment-install-root">
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdfs:label>deployment-install-root</rdfs:label>
+    <rdfs:comment>Deployment installation root directory</rdfs:comment>
+    <protege:maxCardinality>1</protege:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-restart">
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:label>package-restart</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>Package restart flag</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-buildtime">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>Package build time</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:label>package-buildtime</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-filetype">
+    <rdfs:label>package-filetype</rdfs:label>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:comment>Package file type</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#referrers">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:label>referrers</rdfs:label>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Service_resources">
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Service"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Mediator_resources">
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Site">
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <protege:role>concrete</protege:role>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:comment>A site.</rdfs:comment>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Site_resources"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Site_referrers"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:label>Site</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-version">
+    <rdfs:label>package-version</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:comment>Package version</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#pattern-depends-on">
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Pattern"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:comment>A dependency of a pattern</rdfs:comment>
+    <rdfs:label>pattern-depends-on</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#resource-project">
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <rdfs:comment>Resource project</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:label>resource-project</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Package_referrers">
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#measuredEntity">
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Statistic"/>
+    <rdfs:label>measuredEntity</rdfs:label>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>a managed entity measured by the statistic</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Command_order">
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:allowedParents rdf:resource="http://www.opendepo.org/DepOnt#Command"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#order"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Command"/>
+    <protege:range>cls</protege:range>
+    <rdfs:comment>The order of a class</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-release-tag">
+    <rdfs:comment>Package release tag name</rdfs:comment>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>package-release-tag</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#metricType">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Statistic"/>
+    <rdfs:comment>type describing value of metric</rdfs:comment>
+    <rdfs:label>metricType</rdfs:label>
+    <protege:maxCardinality>1</protege:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Package_resources">
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#deployment-startup-rank">
+    <rdfs:comment>Deployment startup rank</rdfs:comment>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>deployment-startup-rank</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-install-root">
+    <rdfs:comment>Package installation root directory</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:label>package-install-root</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-base">
+    <rdfs:comment>Package base name</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>package-base</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Module_order">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#order"/>
+    <protege:allowedParents rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:comment>The order of a class</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <protege:range>cls</protege:range>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#controller-module">
+    <rdfs:comment>Module that carries out command operations for an object.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:label>controller-module</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#packages">
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:label>packages</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Deployment_referrers">
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Command">
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Command_order"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Command"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:allowedParents rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:comment>Operation executed by Command module</rdfs:comment>
+    <rdfs:label>Command</rdfs:label>
+    <protege:role>abstract</protege:role>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#settings">
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:label>settings</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Updater">
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Updater_referrers"/>
+    <rdfs:comment>A site updater.</rdfs:comment>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <protege:role>concrete</protege:role>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Updater_resources"/>
+    <rdfs:label>Updater</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Resource">
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:role>abstract</protege:role>
+    <rdfs:comment>Top level Depo Entity</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2000/01/rdf-schema#Resource"/>
+    <rdfs:label>Resource</rdfs:label>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#uniqueInstanceNames">
+    <rdfs:comment>If true, then instances of this type must have unique names.</rdfs:comment>
+    <rdfs:label>uniqueInstanceNames</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:allowedValues>true</protege:allowedValues>
+    <protege:allowedValues>false</protege:allowedValues>
+    <rdfs:domain rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#manages-deployments">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <rdfs:comment>Manages other deployments</rdfs:comment>
+    <rdfs:label>manages-deployments</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#deployments">
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:label>deployments</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#resource-name">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:label>resource-name</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <rdfs:comment>Resource name</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Assembly">
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:label>Assembly</rdfs:label>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:comment>Composition of resources</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#settingValue">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>Value held in a Setting object</rdfs:comment>
+    <rdfs:label>settingValue</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-release">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:comment>Package release id</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:label>package-release</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#propertyOverride">
+    <rdfs:label>propertyOverride</rdfs:label>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:comment>An OverridingProperty for a Class</rdfs:comment>
+    <rdfs:range rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:domain rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Mediator_referrers">
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-filename">
+    <rdfs:comment>Package file name</rdfs:comment>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:label>package-filename</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-vendor">
+    <rdfs:label>package-vendor</rdfs:label>
+    <rdfs:comment>Package vendor</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Builder">
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Builder_referrers"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdfs:label>Builder</rdfs:label>
+    <rdfs:comment>A software builder.</rdfs:comment>
+    <protege:role>concrete</protege:role>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#order">
+    <protege:allowedParents rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:comment>The order of a class</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:range>cls</protege:range>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>order</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#argumentString">
+    <rdfs:comment>Command argument string</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>argumentString</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Command"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#nodes">
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:label>nodes</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#executionString">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Command"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:comment>Command execution string</rdfs:comment>
+    <rdfs:label>executionString</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#assemblies">
+    <rdfs:label>assemblies</rdfs:label>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Reference">
+    <rdfs:comment>Reference to a Resource</rdfs:comment>
+    <rdfs:label>Reference</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Reference_order"/>
+    <protege:role>concrete</protege:role>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2000/01/rdf-schema#Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Site_resources">
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Service"/>
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Site"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#deployment-basedir">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>deployment-basedir</rdfs:label>
+    <rdfs:comment>Deployment base directory</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Package">
+    <rdfs:label>Package</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <rdfs:comment>A software package.</rdfs:comment>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Package_referrers"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Package_resources"/>
+    <protege:role>concrete</protege:role>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Deployment_manages-deployments">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <d:enforceConstrainedValues>true</d:enforceConstrainedValues>
+    <protege:allowedValues rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</protege:allowedValues>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <protege:defaultValues rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</protege:defaultValues>
+    <protege:allowedValues rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</protege:allowedValues>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#manages-deployments"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-install-rank">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:label>package-install-rank</rdfs:label>
+    <rdfs:comment>Package install ranking order</rdfs:comment>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Updater_referrers">
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Updater"/>
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#settingValueEncrypted">
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdfs:label>settingValueEncrypted</rdfs:label>
+    <rdfs:comment>Whether the Setting value is encrypted or not</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Mediator">
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <protege:role>concrete</protege:role>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:comment>Mediates actions across multiple deployments</rdfs:comment>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Mediator_resources"/>
+    <rdfs:label>Mediator</rdfs:label>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Mediator_referrers"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#os-name">
+    <rdfs:label>os-name</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <rdfs:comment>Operating System Name</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#resource-classname">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>resource-classname</rdfs:label>
+    <rdfs:comment>Resource class name</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#FilePath">
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:comment>A file path/directory</rdfs:comment>
+    <rdfs:label>FilePath</rdfs:label>
+    <protege:role>concrete</protege:role>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#FilePath_settingType"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#mediators">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Mediator"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#deployments"/>
+    <rdfs:label>mediators</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#metricName">
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Statistic"/>
+    <rdfs:label>metricName</rdfs:label>
+    <rdfs:comment>Name of a statistical metric</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#settingType">
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:label>settingType</rdfs:label>
+    <rdfs:comment>Data type describing a setting value</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#deployment-runlevel">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>Deployment run level</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>deployment-runlevel</rdfs:label>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#depends-on">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:comment>A dependency between resources</rdfs:comment>
+    <rdfs:label>depends-on</rdfs:label>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#enforceConstrainedValues">
+    <rdfs:domain rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:comment>If true, then user must select one of the constrained values.</rdfs:comment>
+    <protege:allowedValues>false</protege:allowedValues>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:label>enforceConstrainedValues</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <protege:allowedValues>true</protege:allowedValues>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#package-arch">
+    <rdfs:label>package-arch</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Package"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>Package architecture</rdfs:comment>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Module">
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Module_order"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Module_references"/>
+    <d:propertyOverride rdf:resource="http://protege.stanford.edu/system#Module_resources"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:label>Module</rdfs:label>
+    <rdfs:comment>A composition of resources with controllable state</rdfs:comment>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Reference_order">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <rdfs:comment>The order of a class</rdfs:comment>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <protege:range>cls</protege:range>
+    <protege:allowedParents rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#order"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Port">
+    <protege:role>concrete</protege:role>
+    <rdfs:label>Port</rdfs:label>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdfs:comment>A network port</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#services">
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Service"/>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.opendepo.org/DepOnt#deployments"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+    <rdfs:label>services</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#resource-exists">
+    <rdfs:comment>Represents resource existance</rdfs:comment>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>resource-exists</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Reference"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Service_referrers">
+    <rdfs:comment>Facets governing allowed referrers.</rdfs:comment>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#referrers"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Site"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Service"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#DeploymentSetting">
+    <rdfs:comment>a generic configuration setting for a generic application deployment</rdfs:comment>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <rdfs:label>DeploymentSetting</rdfs:label>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <protege:role>concrete</protege:role>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Updater_resources">
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Builder"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Updater"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Site"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#Statistic">
+    <d:order rdf:resource="http://www.opendepo.org/DepOnt#Statistic"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Class"/>
+    <d:uniqueInstanceNames>true</d:uniqueInstanceNames>
+    <rdfs:label>Statistic</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:comment>Performance metric for a Module</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Setting_settingValueEncrypted">
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#settingValueEncrypted"/>
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <d:enforceConstrainedValues>true</d:enforceConstrainedValues>
+    <protege:allowedValues rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</protege:allowedValues>
+    <protege:allowedValues rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</protege:allowedValues>
+    <protege:defaultValues rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</protege:defaultValues>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#os-version">
+    <protege:maxCardinality>1</protege:maxCardinality>
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:comment>Operating System Version</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    <rdfs:label>os-version</rdfs:label>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Node"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#Module_resources">
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Statistic"/>
+    <rdfs:comment>Facets governing allowed resources.</rdfs:comment>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <protege:allowedClasses rdf:resource="http://www.opendepo.org/DepOnt#Setting"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#resources"/>
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#Module"/>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.opendepo.org/DepOnt#resources">
+    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"/>
+    <rdfs:label>resources</rdfs:label>
+    <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Resource"/>
+    <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt#Assembly"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://protege.stanford.edu/system#FilePath_settingType">
+    <protege:domain rdf:resource="http://www.opendepo.org/DepOnt#FilePath"/>
+    <protege:allowedValues>file</protege:allowedValues>
+    <rdf:type rdf:resource="http://protege.stanford.edu/system#OverridingProperty"/>
+    <protege:overriddenProperty rdf:resource="http://www.opendepo.org/DepOnt#settingType"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+  </rdf:Description>
+</rdf:RDF>

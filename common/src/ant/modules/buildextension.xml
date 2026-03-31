@@ -1,0 +1,115 @@
+
+<project name="buildextension" basedir="." default="execute">
+    <taskdef resource="net/sf/antcontrib/antlib.xml"/>
+
+    <description>
+        Builds an extension jar
+        usage: ant -f buildextension.xml -Dextension.target.dir=/target/dir -Dextension.src.dir=/path/to/modules -Dextension.name=extensionname -Dextension.version=version
+    </description>
+    <property name="mf.attr.prefix" value="X-ANTDEPO-"/>
+    <property name="mf.arch.version" value="1.0"/>
+
+    <target name="init">
+        <fail unless="extension.target.dir">extension.target.dir is not defined</fail>
+        <fail unless="extension.src.dir">extension.src.dir is not defined</fail>
+        <fail unless="extension.name">extension.name is not defined</fail>
+        <fail unless="extension.version">extension.version is not defined</fail>
+        <property name="extension.createjar" value="true"/>
+    </target>
+  <target name="execute" depends="init">
+        <echo>Creating extension archive ...</echo>  
+        <echo level="info">processing modules in directory: ${extension.src.dir}</echo>
+        <property name="extension.workspace" value="${extension.target.dir}/extension/${extension.name}"/>  
+        <mkdir dir="${extension.workspace}"/>  
+        <mkdir dir="${extension.workspace}/bins"/>  
+        <mkdir dir="${extension.workspace}/jars"/>  
+        <mkdir dir="${extension.workspace}/modules"/>  
+        <mkdir dir="${extension.workspace}/properties"/>  
+        <!-- 
+	     ** package the module jars
+	     ** into extension workspace
+	-->  
+        <copy todir="${extension.workspace}/modules"> 
+          <fileset dir="${extension.target.dir}/modules"> 
+            <include name="*.jar"/> 
+          </fileset> 
+        </copy>  
+        <!-- 
+	     ** package the properties and templates
+	     ** into extension workspace
+	-->  
+        <if> 
+          <available file="${extension.src.dir}/properties" type="dir"/>  
+          <then> 
+            <copy todir="${extension.workspace}/properties"> 
+              <fileset dir="${extension.src.dir}/properties"> 
+                <include name="*.properties"/>  
+                <include name="*.template"/> 
+              </fileset> 
+            </copy>  
+            <property name="includes.properties" value="true"/>             
+          </then> 
+	  <else> 
+	    <property name="includes.properties" value="false"/> 
+	  </else> 
+        </if>  
+        <!--
+	    ** package shell scripts into extension workspace
+	-->  
+        <if> 
+          <available file="${extension.src.dir}/bins" type="dir"/>  
+          <then> 
+            <copy todir="${extension.workspace}/bins"> 
+              <fileset dir="${extension.src.dir}/bins"> 
+                <include name="*"/> 
+              </fileset> 
+            </copy>  
+            <property name="includes.bins" value="true"/> 
+          </then>  
+          <else> 
+            <property name="includes.bins" value="false"/> 
+          </else> 
+        </if>  
+        <!--
+	    ** package jar dependencies into extension workspace
+	-->  
+        <if> 
+          <available file="${extension.src.dir}/jars" type="dir"/>  
+          <then> 
+            <copy todir="${extension.workspace}/jars"> 
+              <fileset dir="${extension.src.dir}/jars"> 
+                <include name="*"/> 
+              </fileset> 
+            </copy>  
+            <property name="includes.jars" value="true"/> 
+          </then>  
+          <else> 
+            <property name="includes.jars" value="false"/> 
+          </else> 
+        </if>  
+        <!--
+	    ** archive date for the to be built extension archive
+	-->  
+        <tstamp> 
+          <format property="archive.date" pattern="yyyy-MM-dd G, H:m:s z"/> 
+        </tstamp>  
+        <!-- 
+	     ** build the extension archive into target
+	     ** from the extension workspace
+	-->  
+        <delete file="${extension.target.dir}/${extension.name}-extension-${extension.version}.jar"/>  
+        <jar update="false" destfile="${extension.target.dir}/${extension.name}-extension-${extension.version}.jar" basedir="${extension.workspace}" includes="**"> 
+          <manifest> 
+            <attribute name="${mf.attr.prefix}Extension-Name" value="${extension.name}"/>  
+            <attribute name="${mf.attr.prefix}Extension-Author" value="${user.name}"/>  
+            <attribute name="${mf.attr.prefix}Extension-Version" value="${extension.version}"/>  
+            <attribute name="${mf.attr.prefix}Archive-Version" value="${mf.arch.version}"/>  
+            <attribute name="${mf.attr.prefix}Archive-Date" value="${archive.date}"/>  
+            <attribute name="${mf.attr.prefix}Includes-Modules" value="true"/>  
+            <attribute name="${mf.attr.prefix}Includes-Jars" value="${includes.jars}"/>  
+            <attribute name="${mf.attr.prefix}Includes-Bins" value="${includes.bins}"/>
+            <attribute name="${mf.attr.prefix}Includes-Properties" value="${includes.properties}"/> 
+          </manifest>
+        </jar> 
+  </target>
+</project>

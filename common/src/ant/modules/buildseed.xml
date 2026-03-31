@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+$Id: buildseed.xml 9309 2009-06-26 15:51:36Z connary_scott $
+-->
+
+<project name="buildseed" basedir="." default="execute">
+    <taskdef resource="net/sf/antcontrib/antlib.xml"/>
+    <taskdef name="antresource" classname="com.controltier.ctl.shared.tasks.AntResource"/>
+
+    <tstamp>
+        <format property="date" pattern="yyyyMMdd"/>
+    </tstamp>
+
+    <description>
+        Builds a Seed jar
+        usage: ant -f buildseed.xml -Dseed.target.dir=/target/dir -Dseed.modulesrc.dir=/path/to/modules -Dseed.name=seedname
+    </description>
+    <target name="init">
+        <fail unless="seed.target.dir">seed.target.dir is not defined</fail>
+        <fail unless="seed.modulesrc.dir">seed.modulesrc.dir is not defined</fail>
+        <fail unless="seed.name">seed.name is not defined</fail>
+        <property name="seed.createjar" value="true"/>
+        <property name="version.number" value="0"/>
+        <property name="version.build" value="${date}"/>
+        <if>
+            <not>
+                <isset property="seed.build.name"/>
+            </not>
+            <then>
+                <echo>setting property seed.build.name to ${seed.name}-seed</echo>
+                <property name="seed.build.name" value="${seed.name}-seed"/>
+            </then>
+            <else>
+                <echo> using seed.build.name=${seed.build.name}</echo>
+            </else>
+        </if>
+    </target>
+    <target name="execute" depends="init">
+        <mkdir dir="${seed.target.dir}"/>
+        <mkdir dir="${seed.target.dir}/modules"/>
+
+        <echo level="info">processing modules in directory: ${seed.modulesrc.dir}</echo>
+        <var name="modcount"  unset="true"/>
+        <var name="modlist"  unset="true"/>
+        <property name="modcount" value="0"/>
+        <for param="diritem" list="${seed.modulesrc.dir}">
+        <sequential >
+        <for param="moddir">
+            <dirset dir="@{diritem}">
+                <include name="*"/>
+            </dirset>
+            <sequential>
+                <var name="modname" unset="true"/>
+
+                <basename property="modname" file="@{moddir}"/>
+                <if>
+                    <available file="@{moddir}/type.xml"/>
+                    <then>
+                        <if>
+                            <available file="@{moddir}/buildmodule.xml"/>
+                            <then>
+                                <ant antfile="@{moddir}/buildmodule.xml" inheritall="false" dir="@{moddir}">
+                                    <property name="module.name" value="${modname}"/>
+                                    <property name="module.version" value="1"/>
+                                    <property name="module.dir" value="@{moddir}"/>
+                                    <property name="module.targetdir" value="${seed.target.dir}/modules/"/>
+                                    <property name="build.command.name" value="seed-build"/>
+                                    <property name="version.number" value="${version.number}"/>
+                                    <property name="version.build" value="${version.build}"/>
+                                </ant>
+                            </then>
+                            <else>
+                                <antresource resource="ant/modules/buildmodule.xml" inheritall="false" >
+                                    <property name="module.name" value="${modname}"/>
+                                    <!--<property name="module.version" value="1"/>-->
+                                    <property name="module.dir" value="@{moddir}"/>
+                                    <property name="module.targetdir" value="${seed.target.dir}/modules/"/>
+                                    <property name="build.command.name" value="seed-build"/>
+                                    <property name="version.number" value="${version.number}"/>
+                                    <property name="version.build" value="${version.build}"/>
+                                </antresource>
+                            </else>
+                        </if>
+
+
+
+                        <math result="modcount">
+                            <op op="add">
+                                <num value="1"/>
+                                <num value="${modcount}"/>
+                            </op>
+                        </math>
+                        <if>
+                            <isset property="modlist"/>
+                            <then>
+                                <var name="modlist" value="${modlist}, ${modname}"/>
+
+                            </then>
+                            <else>
+                                <var name="modlist" value="${modname}"/>
+
+                            </else>
+                        </if>
+                    </then>
+                </if>
+
+            </sequential>
+        </for>
+        </sequential>
+        </for>
+
+        <if>
+            <equals arg1="${seed.createjar}" arg2="true"/>
+            <then>
+                <echo> seed.build.name=${seed.build.name}</echo>
+                <build-seed name="${seed.name}" buildname="${seed.build.name}" targetdir="${seed.target.dir}" sourcedir="${seed.target.dir}" count="${modcount}" list="${modlist}"/>
+            </then>
+        </if>
+        
+    </target>
+
+    <macrodef name="build-seed">
+        <attribute name="targetdir"/>
+        <attribute name="sourcedir"/>
+        <attribute name="count"/>
+        <attribute name="list"/>
+        <attribute name="name"/>
+        <attribute name="buildname" default="@{name}-seed"/>
+        <sequential >
+
+            <echo> generating @{buildname}.jar</echo>
+            <delete file="@{targetdir}/@{buildname}.jar"/>
+            <jar destfile="@{targetdir}/@{buildname}.jar"
+                 basedir="@{sourcedir}"
+                 excludes="**/CVS"
+                >
+                <manifest >
+                    <attribute name="Manifest-Version" value="1.0"/>
+                    <attribute name="Archive-Type" value="Seed"/>
+                    <attribute name="Seed-Name" value="@{name}"/>
+                    <attribute name="Seed-Archive-Version" value="1.0"/>
+                    <attribute name="Seed-Description" value="Module library containing @{list}"/>
+                    <attribute name="Seed-Module-Count" value="@{count}"/>
+                    <attribute name="X-CTIER-VERSION-NUMBER" value="${version.number}"/>
+                    <attribute name="X-CTIER-BUILD-NUMBER" value="${version.build}"/>
+                </manifest>
+            </jar>
+        </sequential>
+    </macrodef>
+
+
+
+
+</project>

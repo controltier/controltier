@@ -1,0 +1,30 @@
+<!--
+  Tests the UploadJar class
+  -->
+<project name="TestModuleCreate" default="execute" basedir=".">
+
+    <taskdef name="upload-jar" classname="com.controltier.commander.tasks.module.UploadJar"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="project.name" value="HomeNet"/>
+    <property name="jar.file" value="/Users/greg/devel/antdepo/RowBoat-3.jar"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav/"/>
+    <property name="passfile" value="ad-pass.txt"/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+        <echo>jar:   ${jar.file}</echo>
+        <upload-jar
+            serverUrl="${server.url}"
+            project="${project.name}"
+            comment="created via ant-task"
+            jarFile="${jar.file}"
+            resultproperty="res">
+
+        </upload-jar>
+        <echo>
+            upload-jar returned: ${res}
+        </echo>
+    </target>
+</project>

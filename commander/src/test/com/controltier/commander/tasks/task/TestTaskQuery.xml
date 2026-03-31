@@ -1,0 +1,29 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="ResourceUpdate" default="execute" basedir=".">
+
+    <taskdef name="template-create" classname="com.controltier.commander.tasks.document.TemplateCreate"/>
+    <taskdef name="taskquery" classname="com.controltier.commander.tasks.task.TaskQuery"/>
+    <typedef name="context" classname="com.controltier.commander.types.Context"/>
+
+    <property name="project.name" value="CNETLive"/>
+    <property name="context.type" value="ApachePreWeb"/>
+    <property name="context.name" value="test-ApachePreWeb-blah"/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+        <taskquery
+            serverUrl="http://localhost:8080/itnav/"
+            passfile="ad-pass.txt"
+            resultproperty="tasks.maprefs">
+            <context
+                project="${project.name}"
+                resourceType="${context.type}"
+                resourceName="${context.name}"/>
+        </taskquery>
+        <echo>results: ${tasks.maprefs}
+        </echo>
+    </target>
+</project>

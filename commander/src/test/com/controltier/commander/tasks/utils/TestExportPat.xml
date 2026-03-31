@@ -1,0 +1,53 @@
+<!--
+  Tests the ExportPat class
+  -->
+<project name="TestExportPat" default="execute" basedir=".">
+
+    <taskdef name="export-pat" classname="com.controltier.commander.tasks.utils.ExportPat"/>
+    <typedef name="entityreference" classname="com.controltier.commander.types.EntityReference"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="project.name" value="Margarine"/>
+    <property name="pat.file" value="/Users/greg/devel/commander/scratch/TestPattern-output.pat"/>
+    <property name="pat.target" value="http://www.controltier.com/dev/greg/ct/ContentApp/Objects#obj_f"/>
+    <property name="pat.direction" value="internal"/>
+    <property name="pat.proximity" value="3"/>
+    <property name="pat.desc" value="My Test Pattern"/>
+    <property name="pat.techGroup" value="techGroup1"/>
+    <property name="pat.bizGroup" value="bizGroup1"/>
+    <property name="pat.maintainer" value="greg"/>
+    <property name="pat.maintainerAddress" value="greg@controltier.com"/>
+    <property name="pat.includeModules" value="true"/>
+    <property name="pat.includeTransforms" value="true"/>
+    <property name="pat.automaticPublicObjects" value="false"/>
+    <property name="pat.name" value="TestPattern"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav"/>
+    <target name="execute">
+        <echo>output dest:   ${pat.file}</echo>
+        <export-pat
+            serverUrl="${server.url}"
+            project="${project.name}"
+            comment="created via ant-task"
+            patternName="${pat.name}"
+            outputFile="${pat.file}"
+            targetUri="${pat.target}"
+            direction="${pat.direction}"
+            proximity="${pat.proximity}"
+            description="${pat.desc}"
+            technicalGroup="${pat.techGroup}"
+            businessGroup="${pat.bizGroup}"
+            maintainer="${pat.maintainer}"
+            maintainerAddress="${pat.maintainerAddress}"
+            includeModules="${pat.includeModules}"
+            includeTransforms="${pat.includeTransforms}"
+            automaticPublicObjects="${pat.automaticPublicObjects}"
+            resultproperty="res">
+            <entityreference maprefuri="${pat.target}"/>
+        </export-pat>
+        <echo>
+            export-pat returned: ${res}
+        </echo>
+    </target>
+</project>

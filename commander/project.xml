@@ -1,0 +1,680 @@
+<?xml version="1.0"?>
+<project>
+
+   <!--
+     ** version of Mavens project descriptor, leave alone maven will deal with 
+     ** it
+     -->
+   <pomVersion>3</pomVersion>
+
+   <!--
+     ** full name of the project, for JavaDoc titles
+     -->
+   <name>controltier-commander</name>
+
+   <!--
+     ** short name/version of the project, for jar and dist file generation
+   <id>depo</id>
+     -->
+   <id>commander</id>
+   <currentVersion>3.6.1</currentVersion>
+
+
+   <!--
+     ** Organizational attributes name/url
+     -->
+   <organization>
+      <name>ControlTier, Inc.</name>
+      <url>http://www.controltier.com/</url>
+   </organization>
+
+   <!--
+     ** Copyright data generated for JavaDoc
+     -->
+   <inceptionYear>2003</inceptionYear>
+
+   <!--
+     ** JavaDoc pkg name
+     -->
+   <package>com.controltier.commander</package>
+
+   <!--
+     ** single line description of project
+     -->
+   <shortDescription>Deployment Object Tools</shortDescription>
+
+   <!-- OPTIONAL for GUMP
+      <gumpRepositoryId>???</gumpRepositoryId>
+     -->
+ 
+   <!--
+     ** A detailed description of this project for "front page" of report
+     -->
+   <description>
+      This is the Deployment Object System, please see 
+      <![CDATA[<a href="http://www.networkgps.com">NetworkGPS Aspect-oriented Metadata Management</a>]]>
+      for details
+   </description>
+
+   <!--
+     ** URL to projects home page (not where cvs is located)
+     -->
+   <url>http://www.networkgps.com/</url>
+
+   <!--
+     ** Projects logo url (can be rel/abs path)
+     -->
+   <logo>http://www.opendepo.org/DepO/Drawings/Images/logo.gif</logo>
+
+   <!--  Project's issue tracking system OPTIONAL
+   <issueTrackingUrl>
+      http://trackingurl/...
+   </issueTrackingUrl>
+     -->
+
+   <!-- 
+     ** OPTIONAL, hostname/directory of project's webserver deployment hosting site
+     -->
+   <siteAddress>daffy.controltier.com</siteAddress>
+   <!-- <siteDirectory>/Some/Directory/Path</siteAddress> -->
+
+   <!--  
+     ** OPTIONAL, final distribution path name
+     -->
+   <!-- <distributionDirectory> /path/to/Distribution </distributionDirectory> -->
+
+   <!--  
+     ** Repository we will be doing checkouts from and it's browsable url
+     ** NOTE:  we must manage this file and replace cvs username in connection element for the correct one
+     ** also, requires key synchronization since SSH is used.
+     -->
+   <repository>
+      <!--
+        ** We will need to figure out how to deal with anoncvs or
+        ** softcode the username here
+        -->
+      <connection>
+         scm:cvs:ext:anoncvs@daffy.controltier.net:/srcroot/commander
+      </connection>
+      <url>
+         http://daffy.controltier.com/cgi-bin/cvsweb.cgi/
+      </url>
+   </repository>
+
+   <!--  OPTIONAL info on prev scm (cvs) versions of the project (tags, etc)
+   <versions>
+   </versions>
+     -->
+
+   <!--  
+     ** OPTIONAL for doc purposes, will put mailto: in doc 
+     -->
+   <!--
+   <mailingLists>
+      <mailingList>
+         <name>NetworkGPS User List</name>
+         <sucscribe>networkgps-colony-user-subscribe@networkgps.com</sucscribe>
+         <unsucscribe>networkgps-colony-user-unsubscribe@networkgps.com</unsucscribe>
+      </mailingList>
+      <mailingList>
+         <name>OpenDepo depo Developer List</name>
+         <sucscribe>networkgps-colony-dev-subscribe@networkgps.com</sucscribe>
+         <unsucscribe>networkgps-colongy-dev-user-unsubscribe@networkgps.com</unsucscribe>
+      </mailingList>
+   </mailingLists>
+     -->
+
+   <!--
+     ** Our participating developers
+     -->
+   <developers>
+      <developer>
+         <name>Chuck Scott</name>
+         <id>chuck</id>
+         <email>chuck@networkgps.com</email>
+         <organization>NetworkGPS</organization>
+      </developer>
+      <developer>
+         <name>Alex Honor</name>
+         <id>alexh</id>
+         <email>alex@networkgps.com</email>
+         <organization>NetworkGPS</organization>
+      </developer>
+      <developer>
+         <name>Greg Schueler</name>
+         <id>greg</id>
+         <email>greg@networkgps.com</email>
+         <organization>NetworkGPS</organization>
+      </developer>
+   </developers>
+
+   <!--
+     ** Classpath Dependencies.  We package jars in centralized server referenced by url property value from 
+     ** maven.repo.remote property (default set in build.xml file)
+     **    (Last currently set value was http://tellyouwhat.dnsalias.net/repo/ which is relative to doc root)
+     **
+     ** each dependency  must be packaged as so: 
+     ** <id>/jars/<id>-<version>.jar (relative to /repo/)
+     ** nested <war.bundle.jar>true</war.bundle.jar> to indicate whether this jar should be pkg'd in deployed war
+     -->
+   <dependencies>
+
+      <dependency>
+         <id>ctl</id>
+         <version>3.6.1</version>
+         <url>http://ctl.controltier.com/</url>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>avalon-framework</id>
+         <version>cvs-20020806</version> 
+         <url>http://avalon.apache.org/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+      
+      <dependency>
+         <id>batik-util</id>
+         <version>1.6</version> 
+         <url>http://xmlgraphics.apache.org/batik/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>batik-svg-dom</id>
+         <version>1.6</version> 
+         <url>http://xmlgraphics.apache.org/batik/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+     </dependency>
+
+
+      <dependency>
+         <id>batik-awt-util</id>
+         <version>1.6</version> 
+         <url>http://xmlgraphics.apache.org/batik/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>batik-bridge</id>
+         <version>1.6</version> 
+         <url>http://xmlgraphics.apache.org/batik/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>batik-gvt</id>
+         <version>1.6</version> 
+         <url>http://xmlgraphics.apache.org/batik/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>xjavadoc</id>
+         <version>1.1</version> 
+         <url>http://xdoclet.sourceforge.net/</url>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+             <!-- commons-codec required by commons-httpclient -->
+      <dependency>
+         <id>commons-codec</id>
+         <version>1.3</version>
+         <url>http://jakarta.apache.org/commons/codec/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+                                                                                             
+      <dependency>
+         <id>commons-beanutils</id>
+         <version>1.7.0</version>
+         <url>http://jakarta.apache.org/commons/beanutils/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+        <id>castor</id>
+        <version>0.9.9.1-xml</version>
+        <url>http://www.castor.org</url>
+        <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+     
+      <dependency>
+         <id>xdoclet</id>
+         <version>1.2.3</version>
+         <url>http://xdoclet.sourceforge.net</url>
+         <properties> 
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <!-- ControlTier common lib -->
+      <dependency>
+         <id>ctier-common</id>
+         <version>3.6.1</version>
+         <url>http://open.controltier.com/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+       <!-- ControlTier common vocab lib -->
+       <dependency>
+           <id>ctier-common-vocabulary</id>
+           <version>3.6.1</version>
+           <url>http://open.controltier.com/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- the Core Seed jar -->
+       <dependency>
+           <id>core-seed</id>
+           <version>3.6.1</version>
+           <url>http://www.controltier.com/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+       <!-- the Elements Seed jar -->
+       <dependency>
+           <id>elements-seed</id>
+           <version>3.6.1</version>
+           <url>http://www.controltier.com/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+      <dependency>
+        <id>commons-logging</id>
+        <version>1.1</version>
+        <url>http://jakarta.apache.org/commons/logging</url>
+        <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>bcel</id>
+         <version>5.2</version>
+         <url>http://jakarta.apache.org/bcel/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <!-- ant-contrib-build is the same as ant-contrib but only for 
+           verifydesign phase of build, it breaks junit if we deploy it to ant
+        -->
+      <dependency>
+         <id>ant-contrib</id>
+         <version>1.0b3</version>
+         <url>http://ant-contrib.sourceforge.net/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+ 
+      <!-- when we start testing -->
+      <dependency>
+         <id>junit</id>
+         <version>3.8.1</version> 
+         <url>http://www.junit.org/</url>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+
+      <!-- needed in compile and runtime of ant tasks -->
+      <dependency>
+         <id>apache-ant</id>
+         <version>1.8.1</version>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <!-- needed in compile and runtime of ant tasks -->
+      <dependency>
+         <id>ant-apache-oro</id>
+         <version>1.8.1</version>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+    <dependency>
+        <id>jakarta-oro</id>
+        <version>2.0.8</version>
+        <url>http://jakarta.apache.org/oro/</url>
+        <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+        </properties>
+    </dependency>
+
+      <!-- needed at ant runtime for testing -->
+      <dependency>
+         <id>ant-launcher</id>
+         <version>1.8.1</version> 
+         <url>http://ant.apache.org/</url>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <!-- needed in compile and runtime of ant tasks -->
+      <dependency>
+         <id>fop</id>
+         <version>0.20.5</version>
+         <url>http://xml.apache.org/fop/</url>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <!-- logging for debug, error, etc -->
+      <dependency>
+         <id>log4j</id>
+         <version>1.2.14</version>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+       <dependency>
+           <id>jaxen</id>
+           <version>1.1</version>
+           <url>http://jaxen.org/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+      <dependency>
+         <id>commons-httpclient</id>
+         <version>3.0.1</version>
+         <url>http://jakarta.apache.org/commons/httpclient/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>jdom</id>
+         <version>1.0</version>
+         <url>http://jakarta.apache.org/slide/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>jakarta-slide-ant-webdav</id>
+         <version>2.2pre1-svn-518395-p3</version>
+         <url>http://jakarta.apache.org/slide/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+       
+      <dependency>
+         <id>jakarta-slide-webdavlib</id>
+         <version>2.2pre1-svn-518395</version>
+         <url>http://jakarta.apache.org/slide/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>commons-collections</id>
+         <version>3.2</version>
+         <url>http://jakarta.apache.org/commons/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>jena</id>
+         <version>2.4</version>
+         <url>http://www.hpl.hp.com/semweb/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>jena-icu4j</id>
+         <version>3.4</version>
+         <url>http://oss.software.ibm.com/icu4j/download/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>jena-iri</id>
+         <version>2.4</version>
+         <url>http://jena.sourceforge.net/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>jena-arq</id>
+         <version>2.4</version>
+         <url>http://jena.sourceforge.net/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>stax-api</id>
+         <version>1.0</version>
+         <url>http://woodstox.codehaus.org/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>wstx-asl</id>
+         <version>2.8</version>
+         <url>http://woodstox.codehaus.org/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>json</id>
+         <version>jena2.4-dist</version>
+         <url>http://json.org/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+          <id>jena-antlr</id>
+          <version>2.7.5</version>
+          <url>http://www.hpl.hp.com/semweb/</url>
+          <properties>
+          <war.bundle.jar>true</war.bundle.jar>
+          </properties>
+      </dependency>
+       
+       <dependency>
+           <id>xml-apis</id>
+           <version>2.7.1</version>
+           <url>http://www.hpl.hp.com/semweb/</url>
+           <properties>
+               <war.bundle.jar>true</war.bundle.jar>
+           </properties>
+       </dependency>
+
+      <dependency>
+         <id>concurrent</id>
+         <version>1.3.4</version>
+         <url>http://www.hpl.hp.com/semweb/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>xerces</id>
+         <version>2.7.1</version>
+         <url>http://xml.apache.org/xerces-j/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>dom4j</id>
+         <version>1.6.1</version>
+         <url>http://www.dom4j.org/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+
+      <dependency>
+         <id>regexp</id>
+         <version>1.5</version>
+         <url>http://www.apache.org/</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>commons-cli</id>
+         <version>1.0</version>
+         <url>http://jakarta.apache.org/commons/cli</url>
+         <properties>
+            <war.bundle.jar>false</war.bundle.jar> 
+         </properties>
+      </dependency>
+
+      <dependency>
+         <id>thinlet</id>
+         <version>0.9</version>
+         <url>http://thinlet.sourceforge.net</url>
+         <properties>
+            <war.bundle.jar>true</war.bundle.jar>
+         </properties>
+      </dependency>
+
+   </dependencies>
+
+   <!--
+     ** build related environmental info
+     -->
+   <build>
+
+      <defaultGoal>java:compile</defaultGoal>
+
+      <unitTest>
+         <excludes>
+            <exclude>**/AntdepoTest*.java</exclude>
+            <exclude>**/BuildFileTest*.java</exclude>
+         </excludes>
+      </unitTest>
+
+      <!--
+        ** email addr used for unattended builds, currnetly used by maven:gump-descriptor target, when enabled
+        ** currently not used, need to research GUMP!
+        -->
+      <nagEmailAddress>
+         info@networkgps.com
+      </nagEmailAddress>
+
+      <!--
+        ** builds will compile source from this directory on down
+        -->
+      <sourceDirectory>src/java</sourceDirectory>
+
+      <!--
+        ** JUnit testing location
+      <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
+      <unitTestSourceDirectory>src/_notest</unitTestSourceDirectory>
+        -->
+      <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
+
+      <!--
+        ** Not defined, perhaps Cactus
+        -->
+      <integrationUnitTestSourceDirectory/>
+
+      <!-- aspect programming such as AspectJ, not enabled in properties -->
+      <aspectSourceDirectory/>
+
+      <!--
+        ** Unit tests for JUnit Framework only
+      <unitTestPatterns>
+         <unitTestPattern>include = **/Test*.java</unitTestPattern>
+      </unitTestPatterns>
+        -->
+      <unitTestPatterns>
+         **/Test*.java
+      </unitTestPatterns>
+
+      <!-- for Cactus framework only -->
+      <integrationUnitTestPatterns/>
+
+      <!-- 
+        ** Additional jar resources to pkg up, such as property files to ship, etc
+        ** You have to be lucky to get this right, this seems right now
+      <resources>
+         <includes>
+            <include>*.properties</include> 
+         </includes>
+      </resources>
+      <resources>
+         <includes>
+            <include>log4j.properties</include> 
+         </includes>
+      </resources>
+        -->
+
+
+      <!-- 
+        ** not documented well, perhaps addtional jars to be packaged within the jar being generated
+        -->
+      <jars>
+      </jars>
+
+   </build>
+         
+</project>

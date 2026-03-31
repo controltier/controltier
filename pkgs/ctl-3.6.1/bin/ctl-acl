@@ -1,0 +1,66 @@
+#!/bin/sh
+#
+# wrapper to the ACL Manager
+#
+
+CLASS=org.ctl.acl.AclMgr;
+
+
+errorMsg() {
+   echo "$1" 1>&2
+}
+
+usage() {
+   echo 'Usage: depot-acl validate'
+}
+
+if [ "${CTL_BASE}X" = "X" ]
+then
+   errorMsg "CTL_BASE not set"
+   exit 1
+fi
+
+if [ ! -r $CTL_BASE/etc/profile ]; then
+   errorMsg "Unable to source $CTL_BASE/etc/profile"
+   exit 1
+fi
+
+. $CTL_BASE/etc/profile
+
+if [ ! -x $JAVA_HOME/bin/java ] 
+then
+   errorMsg "JAVA_HOME not set or set incorrectly"
+   exit 1
+fi
+JAVA=$JAVA_HOME/bin/java
+
+if [ $# -ne 1 ]; then
+   usage
+   exit 1
+fi
+
+ACTION=$1
+case $ACTION in
+   "validate")
+      ;;
+   *)
+      errorMsg "Invalid action $ACTION"
+      usage
+      exit 1
+      ;;
+esac
+shift
+
+getCLASSPATH() {
+   cd $ANT_HOME/lib
+   for j in *.jar; do
+      echo $ANT_HOME/lib/$j
+   done
+}
+
+COMMANDER_CLASSPATH=`getCLASSPATH |tr '\n' ':'`
+
+$JAVA -Dctl.base=$CTL_BASE -classpath $CTL_BASE/etc:$COMMANDER_CLASSPATH $CLASS $ACTION
+
+exit $?
+

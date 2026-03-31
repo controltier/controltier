@@ -1,0 +1,170 @@
+<design>
+
+   <package name="javax" package="javax" subpackages="include"/> 
+   <package name="concurrent" package="EDU.oswego.cs.dl.util.concurrent" subpackages="include"/> 
+   <package name="apache-fop" package="org.apache.fop" subpackages="include"/>
+   <package name="avalon-framework" package="org.apache.avalon.framework" subpackages="include"/>
+   <package name="xml" package="org.xml" subpackages="include"/> 
+   <package name="dom4j" package="org.dom4j" subpackages="include"/> 
+   <package name="log4j" package="org.apache.log4j" subpackages="include"/> 
+   <package name="regexp" package="org.apache.regexp" subpackages="include"/> 
+   <package name="thinlet" package="thinlet" subpackages="include"/> 
+   <package name="commons-cli" package="org.apache.commons.cli" subpackages="include"/> 
+   <package name="commons-httpclient" package="org.apache.commons.httpclient" subpackages="include"/> 
+   <package name="ant" package="org.apache.tools.ant" subpackages="include"/> 
+   <package name="antcontrib" package="net.sf.antcontrib" subpackages="include"/> 
+   <package name="jena" package="com.hp.hpl.jena" subpackages="include"/> 
+   <package name="opendepo.utils" package="org.opendepo.utils" subpackages="include"/> 
+   <package name="opendepo.depo" package="org.opendepo.depo" subpackages="include"/> 
+   <package name="opendepo.services" package="org.opendepo.services" subpackages="include"/> 
+   <package name="mbuilder" package="com.networkgps.mbuilder" subpackages="include"/> 
+
+   <package name="itnav" package="com.networkgps.itnav" subpackages="include"/> 
+
+   <package name="antdepo" package="com.controltier.ctl"> 
+      <depends>ant</depends>
+   </package> 
+
+   <package name="antdepo.authentication" package="com.controltier.ctl.authentication"/> 
+   <package name="antdepo.authorization" package="com.controltier.ctl.authorization"/> 
+
+   <package name="antdepo.utils" package="com.controltier.ctl.utils"/> 
+
+   <package name="antdepo.types" package="com.controltier.ctl.types" subpackages="include">
+      <depends>ant</depends>
+      <depends>antdepo</depends>
+   </package> 
+
+   <package name="antdepo.common" package="com.controltier.ctl.common">
+      <depends>ant</depends>
+      <depends>log4j</depends>
+      <depends>opendepo.utils</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.types</depends>
+   </package>
+
+   <package name="antdepo.tasks" package="com.controltier.ctl.tasks" subpackages="include">
+      <depends>log4j</depends>
+      <depends>ant</depends>
+      <depends>antcontrib</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.types</depends>
+      <depends>antdepo.common</depends>
+      <depends>antdepo.utils</depends>
+   </package> 
+
+   <package name="antdepo.jndi" package="com.controltier.ctl.jndi">
+      <depends>javax</depends>
+      <depends>log4j</depends>
+   </package> 
+
+   <package name="antdepo.acl" package="com.controltier.ctl.acl">
+      <depends>javax</depends>
+      <depends>dom4j</depends>
+      <depends>log4j</depends>
+      <depends>xml</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.utils</depends>
+      <depends>antdepo.jndi</depends>
+      <depends>antdepo.types</depends>
+      <depends>antdepo.common</depends>
+   </package>
+
+   <package name="commander.types" package="com.controltier.commander.types" subpackages="include">
+      <depends>log4j</depends>
+      <depends>regexp</depends>
+      <depends>itnav</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.types</depends>
+   </package>
+
+   <package name="commander.utils" package="com.controltier.commander.utils">
+      <depends>commons-httpclient</depends>
+      <depends>log4j</depends>
+      <depends>itnav</depends>
+      <depends>antdepo</depends>
+      <depends>opendepo.utils</depends>
+   </package>
+
+   <package name="commander.input" package="com.controltier.commander.input">
+      <depends>concurrent</depends>
+      <depends>ant</depends>
+      <depends>log4j</depends>
+      <depends>commander.utils</depends>
+   </package>
+
+
+   <package name="antdepo.cli" package="com.controltier.ctl.cli">
+      <depends>commons-cli</depends>
+      <depends>ant</depends>
+      <depends>log4j</depends>
+      <depends>antdepo.types</depends>
+      <depends>antdepo.common</depends>
+      <depends>antdepo.utils</depends>
+   </package> 
+
+
+   <package name="commander.cli" package="com.controltier.commander.cli">
+      <depends>javax</depends>
+      <depends>commons-cli</depends>
+      <depends>apache-fop</depends>
+      <depends>avalon-framework</depends>
+      <depends>ant</depends>
+      <depends>dom4j</depends>
+      <depends>log4j</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.utils</depends>
+      <depends>antdepo.common</depends>
+      <depends>antdepo.cli</depends> 
+      <depends>antdepo.types</depends>
+      <depends>antdepo.tasks</depends>
+      <depends>commander.types</depends>
+      <depends>antdepo.authentication</depends>
+      <depends>commander.input</depends>
+      <depends>commander.utils</depends>
+   </package>
+
+   <package name="launcher" package="launcher">
+      <depends>antdepo</depends>
+      <depends>antdepo.utils</depends>
+   </package> 
+
+   <package name="commander" package="com.controltier.commander">
+      <depends>antdepo</depends>
+   </package> 
+
+   <package name="commander.console" package="com.controltier.commander.console" subpackages="include">
+      <depends>ant</depends>
+      <depends>dom4j</depends>
+      <depends>log4j</depends>
+      <depends>regexp</depends>
+      <depends>mbuilder</depends>
+      <depends>itnav</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.common</depends>
+      <depends>antdepo.authentication</depends>
+      <depends>antdepo.authorization</depends>
+      <depends>antdepo.types</depends>
+      <depends>thinlet</depends>
+      <depends>commander.utils</depends>
+   </package> 
+
+   <package name="commander.tasks" package="com.controltier.commander.tasks" subpackages="include">
+      <depends>ant</depends>
+      <depends>log4j</depends>
+      <depends>dom4j</depends>
+      <depends>jena</depends>
+      <depends>antdepo</depends>
+      <depends>antdepo.authentication</depends>
+      <depends>antdepo.common</depends>
+      <depends>antdepo.types</depends>
+      <depends>commander</depends>
+      <depends>commander.utils</depends>
+      <depends>commander.types</depends>
+      <depends>commander.input</depends>
+      <depends>opendepo.depo</depends>
+      <depends>opendepo.services</depends>
+      <depends>itnav</depends>
+      <depends>mbuilder</depends>
+   </package> 
+</design>

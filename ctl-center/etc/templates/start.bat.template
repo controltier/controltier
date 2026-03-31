@@ -1,0 +1,33 @@
+:: start.bat for ctlcenter
+::
+:: $Revision: 568 $
+::
+
+@echo off
+setlocal
+
+
+set CTLCENTER_HOME=${jetty.home.converted}
+set CTLCENTER_BASE=${ctlcenter.base.path.converted}
+set CTL_BASE=${ctl.base.converted}
+set CTL_HOME=${ctl.home.converted}
+set ANT_HOME=${install.ant.home.converted}
+
+set JAVA_OPTS=-Djavax.net.ssl.trustStore="%CTL_BASE%\etc\truststore" -Djavax.net.ssl.trustStoreType=jks -Djava.security.auth.login.config="%CTLCENTER_HOME%\webapps\ctlcenter\WEB-INF\jaas.conf" -Xmx512m -Xms256m -server -Dant.home="%ANT_HOME%" -Dctl.base="%CTL_BASE%" -Dctl.home="%CTL_HOME% -Dctlcenter.config.location="%JOBCENTER_BASE\ctlcenter-config.properties" -Djetty.port=${jetty.server.httpPort} -DSTOP.PORT=8078 -DSTOP.KEY=ctlcenterstop"
+
+IF NOT DEFINED JAVA_HOME (
+echo The JAVA_HOME environment variable is not set
+echo Please set JAVA_HOME to the path to your Java 1.5+ JDK to run this program
+goto EOF
+)
+echo Starting ctlcenter server...
+:: echo Server logfile: %CTLCENTER_BASE%\logs\ctlcenter.log
+echo    Stop script: %CTLCENTER_HOME%\bin\stop-ctlcenter.bat
+cd %CTLCENTER_HOME%
+call "%JAVA_HOME%\bin\java.exe" ^
+    %JAVA_OPTS% -jar "%CTLCENTER_HOME%\start.jar"
+
+
+
+
+

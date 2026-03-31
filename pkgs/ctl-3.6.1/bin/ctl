@@ -1,0 +1,76 @@
+#!/bin/sh
+
+#
+# $Revision: 1022 $
+#
+
+errorMsg() {
+   echo "$*" 1>&2
+}
+log () {
+        echo ${1}: ${2}
+}
+
+#
+# This hack checks if this shell script was called within (most probably) a cygwin context
+# during an ssh to a windows box and if so, to actually exec the ctl.bat batch file instead.
+#
+if [ -n "$OS" -a "$OS" = "Windows_NT" ]
+then
+   exec cmd.exe /C $CTL_HOME/bin/ctl.bat "$@"
+fi
+
+if [ "${CTL_BASE}X" = "X" ]
+then
+   errorMsg "CTL_BASE not set"
+   exit 1
+fi
+
+if [ ! -r $CTL_BASE/etc/profile ]; then
+   errorMsg "Unable to source $CTL_BASE/etc/profile"
+   exit 1
+fi
+
+. $CTL_BASE/etc/profile
+
+if  [ ! -d $ANT_HOME ]
+then
+    errorMsg "\$ANT_HOME not configured or non-existent."
+    exit 1
+fi
+
+#
+# set alternate ctierUser file path if specified
+#
+if [ X"$CTIER_USERINFO" = "X" ]
+then
+   userinfo_file=${HOME}/.frameworkUser
+else
+   userinfo_file=$CTIER_USERINFO
+fi
+
+cp=$CTL_HOME/classes:$ANT_HOME/lib/xerces-2.6.0.jar:$ANT_HOME/lib/xml-apis.jar:$ANT_HOME/lib/java-mail-1.4.jar:$ANT_HOME/lib/java-mail-1.4.jar
+
+SSLOPTS=
+egrep "^framework\.server\.url\s*=\s*https://" $CTL_BASE/etc/framework.properties >/dev/null
+if [ "$?" = "0" ]
+then
+    SSLOPTS="-Djavax.net.ssl.trustStore=$CTL_BASE/etc/truststore -Djavax.net.ssl.trustStoreType=jks "
+fi
+
+#
+# Launch the cmdline console
+#
+exec $JAVA_HOME/bin/java -classpath $cp \
+     -Xms64m -Xmx128m \
+     -Dcmdr.classname=$CMDR_CLASSNAME \
+     -Djava.protocol.handler.pkgs=com.sun.net.ssl.internal.www.protocol  \
+     $SSLOPTS \
+     -Dctl.base=$CTL_BASE \
+     -Dctl.home=$CTL_HOME \
+     -Dant.home=$ANT_HOME \
+     -Dcontext.user=${USER} \
+     -Dframework.userinfo=$userinfo_file \
+     -Dctl.traceExceptions=$CTL_TRACE_EXCEPTIONS \
+     -Dctl.cli.terse=$CTL_CLI_TERSE \
+     launcher.CtlLauncher "$@"

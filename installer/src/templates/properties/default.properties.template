@@ -1,0 +1,240 @@
+###############
+#
+# default.properties
+#
+###############
+#
+#  This file contains the install properties for ControlTier
+#  Server and Client.
+#
+###############
+
+# Enter the value of ControlTier root directory here.
+# The value of ${ctier.root.default} is $HOME/ctier on unix, and C:\ctier on windows.
+env.ctier_root = ${ctier.root.default}
+
+#
+# Enter the hostname of the ControlTier server.  The default for a server installation will be the system hostname.
+# This value is required when doing a client installation, and can be specified on the commandline.
+#
+server.hostname = ${server.hostname.default}
+
+#
+# Enter the logical of the ControlTier server.  The default for a server installation will be the system hostname.
+#
+server.node.name = ${server.hostname.default}
+
+
+#
+# Enter the hostname used by the ControlTier client. This is the 
+# hostname that will appear in Workbench. The default will be the system hostname.
+#
+client.hostname = ${client.hostname.default}
+
+
+###############
+#  Jetty
+###############
+
+#  the value of JETTY_HOME 
+server.jetty.home = ${env.ctier_root}/pkgs/jetty-@jetty.version@
+
+#  the value of JETTY_BASE 
+server.jetty.base = ${server.jetty.home}
+
+#  the listen port used by Jetty (Jetty default is 8080)
+server.jetty.port = 8080
+
+#  the https listen port used by Jetty (Jetty default is 8443)
+server.jetty.httpsPort = 8443
+
+# the hostname used by jetty
+server.jetty.hostname = ${server.hostname}
+
+#  the application context path for the webdav app
+server.jetty.webdav.path = jackrabbit/repository/controltier
+
+
+
+################
+# User access
+#
+# Jetty uses the "realm.properties" file to define users, passwords and roles.
+#
+# ControlTier Server and Client require that the users with access to
+# the server belong to certain named "roles" that are not present in the
+# default Jetty installation.
+#
+# If you want the installer to provide a new ControlTier ready
+# tomcat-users.xml file for you (and backup your existing file), set the
+# following property to be "true". It is RECOMMENDED that you set this
+# to "true" unless you have modified the tomcat-users.xml file yourself.
+
+users.install-default = true
+
+# If you choose to maintain your own file, then be sure that
+# the user named below belongs to these roles: "user,admin".
+################
+
+# the name of the default ControlTier user, will also be used for ctlcenter
+jetty.user.name = default
+
+# the password of the default ControlTier user
+jetty.user.password = default
+
+# the name of the "admin" ControlTier user, will also be used for ctlcenter
+jetty.user.admin.name = admin
+
+# the password of the "admin" ControlTier user
+jetty.user.admin.password = admin
+
+# the name of the "build" ControlTier user, will also be used for ctlcenter
+jetty.user.build.name = build
+
+# the password of the "build" ControlTier user
+jetty.user.build.password = build
+
+# the name of the "deploy" ControlTier user, will also be used for ctlcenter
+jetty.user.deploy.name = deploy
+
+# the password of the "build" ControlTier user
+jetty.user.deploy.password = deploy
+
+
+################
+# Workbench
+################
+
+# the jetty server hostname. (default ${server.jetty.hostname})
+server.workbench.host = ${server.jetty.hostname}
+
+# workbench server HTTP port. (Default is ${server.jetty.port})
+server.workbench.jetty.port = ${server.jetty.port}
+
+#If the following directories don't exist, the installer will create them
+
+# RDF datastore path
+server.rdfdata.path = ${env.ctier_root}/workbench/rdfdata
+
+# Webdav root path
+server.dav.basedir = ${env.ctier_root}/jackrabbit/repository/controltier
+
+# Nodes file generation format
+ctl.nodes.file.format = projectxml
+
+################
+# CTL Center server installation
+################
+
+#  the server install location for job center Jetty server (e.g. /usr/local/jetty)
+server.ctlcenter.base_path = ${server.jetty.base}
+
+#  the location for job center data
+server.ctlcenter.data_path = ${env.ctier_root}/ctlcenter
+
+# the jetty server hostname. (default ${server.jetty.hostname})
+server.ctlcenter.host = ${server.jetty.hostname}
+
+# ctlcenter server HTTP port. (Default is ${server.jetty.port})
+server.ctlcenter.jetty.port = ${server.jetty.port}
+
+# ctlcenter option to display apps menu in header, true/false
+server.ctlcenter.gui.appsmenu=false
+
+##############
+# Reportservice installation
+##############
+
+# the reports server log4j listen port. (Default is 1055)
+server.reportservice.port = 1055
+
+##############
+# Jackrabbit server installation
+##############
+server.jackrabbit.rmi.port = 1099
+
+################
+# ControlTier Client
+################
+
+# Base install of CTL, CTL_BASE.  (e.g.: $HOME/ctl_base)
+env.ctl_base = ${env.ctier_root}/ctl
+
+# Location of CTL home, CTL_HOME.  (e.g.: $HOME/ctl-version)
+env.ctl_home = ${env.ctier_root}/pkgs/ctl-@ctl.version@
+
+
+# Object name for the client Node object. This is the
+# name that will appear in Workbench.  
+client.node.name = ${client.hostname}
+
+# Description of this ControlTier client node.  
+client.node.description = ControlTier managed node.
+
+# Client node authentication class. Used to configure framework.nodeauthentication.classname
+client.nodeauthentication.classname = com.controltier.commander.authentication.WorkbenchNodeAuthResolutionStrategy
+
+framework.node.type = Node
+
+# nodes resource file name
+framework.nodes.file.name = resources.xml
+
+# resources file name
+framework.resources.file.name = resources.xml
+
+################
+# Client email settings
+################
+
+# recipient addresses to send email (comma separated)
+framework.email.tolist = root
+
+# email address appearing in message "from" field
+framework.email.from = root@localdomain
+
+# email address replies should go to
+framework.email.replyto = do-not-reply
+
+# The ctl email relay host. must be a functioning smtp relay server
+framework.email.mailhost = localhost
+framework.email.mailport = 25
+
+# User/pass info if the smtp server requires it
+framework.email.user =
+framework.email.password =
+framework.email.ssl = false
+
+# Fail if there is an error
+framework.email.failonerror = true
+
+################
+# Client SSH settings
+################
+
+# Username for remote ssh connections from the node
+framework.ssh.user = ${user.name}
+
+# Path to the SSH private key
+framework.ssh.keypath = ${user.home}/.ssh/id_dsa
+
+################
+# Client Package URL settings
+################
+# Package repo URL default to the locally hosted WebDAV but can optionally reference external repos.
+
+# URL to the package repository for downloads
+framework.pkgRepo.uri = http://${server.hostname}:${server.jetty.port}/${server.jetty.webdav.path}/pkgs
+
+# URL to the package repository for uploads
+framework.pkgRepo.upload-url = ${framework.pkgRepo.uri}
+
+################
+# Project project settings. 
+################
+# Bootstrap the default project project
+framework.project.default.name = demo
+framework.project.default.description = The Demonstration project
+framework.project.default.organization =
+framework.project.default.create = false
+# Node objects should be managed like deployments
+project.deployments.include.nodes = true

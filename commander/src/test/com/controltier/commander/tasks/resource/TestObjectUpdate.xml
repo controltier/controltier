@@ -1,0 +1,25 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="ResourceUpdate" default="execute" basedir=".">
+
+   <taskdef name="resource-update" classname="com.controltier.commander.tasks.resource.ResourceUpdatetete"/>
+
+
+   <target name="execute">
+
+      <resource-update serverUrl="http://localhost:8080/itnav/do/menu/Welcome" project="myDepot"
+                     resultproperty="myResult" comment="My Comment"
+                     passfile="${basedir}/ngpsrc" xmlpropertyfile="${basedir}/object.properties">
+
+         <command name="myName" type="myType" description="mydesc" maprefUri="myCommandUri"
+                        executionString="myExec" controller="myController"/>
+
+         <setting maprefUri="mySetting1Uri" settingvalue="123"/>
+         <setting maprefUri="mySetting2Uri" settingvalue="321"/>
+      </resource-update>
+      
+   </target> 
+</project> 

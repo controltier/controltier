@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE acls SYSTEM "file://@ctl.base@/etc/acls.dtd">
+
+<acls>
+  <acl description="admin, access to any command using any context at anytime">
+    <accessto>
+      <command module="*" name="*"/>
+      <script allowed="true"/>
+    </accessto>
+    <by>
+      <role name="admin"/>
+    </by>
+    <using>
+      <context project="*" type="*" name="*"/>
+    </using>
+    <when>
+      <timeandday day="*" hour="*" minute="*"/>
+    </when>
+  </acl>
+  <acl description="deploy, access to any command using any non-Builder context at anytime">
+    <accessto>
+      <command module="*" name="*"/>
+      <script allowed="true"/>
+    </accessto>
+    <by>
+      <role name="deploy"/>
+    </by>
+    <using>
+      <context project="*" type="^(?!.*Builder$).*$" name="*"/>
+    </using>
+    <when>
+      <timeandday day="*" hour="*" minute="*"/>
+    </when>
+  </acl>
+  <acl description="build, access to any command using any Builder context at anytime">
+    <accessto>
+      <command module="*" name="*"/>
+      <script allowed="true"/>
+    </accessto>
+    <by>
+      <role name="build"/>
+    </by>
+    <using>
+      <context project="*" type="^.*Builder$" name="*"/>
+    </using>
+    <when>
+      <timeandday day="*" hour="*" minute="*"/>
+    </when>
+  </acl>
+
+  <acl description="build, access to the create and upload commands at anytime">
+    <accessto>
+      <command module="*" name="(?:create|upload)"/>
+      <script allowed="true"/>
+    </accessto>
+    <by>
+      <role name="build"/>
+    </by>
+    <using>
+      <context project="*" type="*" name="*"/>
+    </using>
+    <when>
+      <timeandday day="*" hour="*" minute="*"/>
+    </when>
+  </acl>
+
+  <acl description="All roles, access to any Module command at anytime">
+    <accessto>
+      <command module="^Module$" name="*"/>
+      <script allowed="true"/>
+    </accessto>
+    <by>
+      <role name="*"/>
+    </by>
+    <using>
+      <context project="*" type="*" name="*"/>
+    </using>
+    <when>
+      <timeandday day="*" hour="*" minute="*"/>
+    </when>
+  </acl>
+</acls>

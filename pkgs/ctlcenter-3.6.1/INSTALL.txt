@@ -1,0 +1,7 @@
+Jobcenter installation instructions.
+
+Modify the file "install.properties" to configure your settings.
+
+run the installer:
+
+    ant -f build.xml

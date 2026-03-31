@@ -1,0 +1,75 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="TaskUpdate" default="execute" basedir=".">
+
+    <taskdef name="task-update" classname="com.controltier.commander.tasks.task.TaskUpdate"/>
+    <taskdef name="task-get" classname="com.controltier.commander.tasks.task.TaskGet"/>
+    <taskdef name="task-info" classname="com.controltier.commander.tasks.task.TaskInfo"/>
+    <typedef name="context" classname="com.controltier.commander.types.Context"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="task.mapref" value="http://www.opendepo.org/ct/CNETLive/Tasks#task_7"/>
+    <property name="project.name" value="CNETLive"/>
+    <property name="context.type" value="ApachePreWeb"/>
+    <property name="context.name" value="test-ApachePreWeb-blah"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav/"/>
+    <property name="passfile" value="ad-pass.txt"/>
+
+    <property name="task.status.new" value="Running"/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+
+
+        <task-get
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            id="task.id"
+            project="${project.name}"
+            resultproperty="empty"
+            maprefuri="${task.mapref}"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="status"
+            resultproperty="task.status"
+            refid="task.id"/>
+        <echo>
+            Executing Update.  Current Status: ${task.status}
+        </echo>
+
+        <task-update
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            refid="task.id"
+            resultproperty="result"
+            comment="Task-update executed from commander"
+            status="${task.status.new}"
+            />
+        <echo>
+           Execute successful? ${result}
+           Getting new task status.
+        </echo>
+        <task-get
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            id="task.id"
+            project="${project.name}"
+            resultproperty="empty"
+            maprefuri="${task.mapref}"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="status"
+            resultproperty="task.status"
+            refid="task.id"/>
+        <echo>
+            New Status: ${task.status}
+        </echo>
+
+    </target>
+</project>

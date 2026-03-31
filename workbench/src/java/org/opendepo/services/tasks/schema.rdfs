@@ -1,0 +1,134 @@
+<rdf:RDF
+    xmlns:d="http://www.opendepo.org/DepOnt#"
+    xmlns:dsys="http://www.opendepo.org/DepOnt/System#"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:t="http://www.opendepo.org/DepOnt/System/Tasks#"
+    xmlns:protege="http://protege.stanford.edu/system#">
+    <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#Event">
+        <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt/System#Object"/>
+        <rdfs:comment>An event scheduled as part of a Task</rdfs:comment>
+        <rdfs:label>Event</rdfs:label>
+    </rdfs:Class>
+    <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#ModelChangeEvent">
+        <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Event"/>
+        <rdfs:label>ModelChangeEvent</rdfs:label>
+        <rdfs:comment>An event that alters the model</rdfs:comment>
+    </rdfs:Class>
+    <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#CommanderExecuteEvent">
+        <rdfs:comment>An event that executes a commander command</rdfs:comment>
+        <rdfs:label>CommanderExecuteEvent</rdfs:label>
+        <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Event"/>
+    </rdfs:Class>
+    <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#ModelChangeOp">
+        <rdfs:label>ModelChangeOp</rdfs:label>
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Resource"/>
+        <rdfs:comment>Enumerative class of kinds of operations.</rdfs:comment>
+    </rdfs:Class>
+    <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#C1Task">
+        <rdfs:comment>Client 1 subtype of Task</rdfs:comment>
+        <rdfs:subClassOf>
+            <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        </rdfs:subClassOf>
+        <d:order>
+            <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        </d:order>
+        <rdfs:label>C1Task</rdfs:label>
+    </rdfs:Class>
+    <rdfs:Class rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#Task">
+        <rdfs:subClassOf rdf:resource="http://www.opendepo.org/DepOnt/System#Object"/>
+        <rdfs:comment>A Task to be scheduled</rdfs:comment>
+        <rdfs:label>Task</rdfs:label>
+        <d:order rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+    </rdfs:Class>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-priority">
+        <rdfs:label>task-lock</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:comment>lock status of a task</rdfs:comment>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#change-statement">
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Statement"/>
+        <rdfs:label>change-statement</rdfs:label>
+        <rdfs:comment>Reified statement of this event</rdfs:comment>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#ModelChangeEvent"/>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#command-target">
+        <rdfs:comment>A Deployment entity that is a target of the command</rdfs:comment>
+        <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt#Deployment"/>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#CommanderExecuteEvent"/>
+        <rdfs:label>command-target</rdfs:label>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-status">
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:comment>status of a task</rdfs:comment>
+        <rdfs:label>task-status</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#change-alter-object">
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#ModelChangeEvent"/>
+        <rdfs:comment>The new Object for a Statement modified with an Alter change.</rdfs:comment>
+        <rdfs:range rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Resource"/>
+        <rdfs:label>change-alter-object</rdfs:label>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#change-operation">
+        <rdfs:range rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#ModelChangeOp"/>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#ModelChangeEvent"/>
+        <rdfs:label>change-operation</rdfs:label>
+        <rdfs:comment>Kind of operation of this ModelChangeEvent</rdfs:comment>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-creation-date">
+        <rdfs:comment>Creation date of a task</rdfs:comment>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        <rdfs:label>task-creation-date</rdfs:label>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-events">
+        <rdfs:comment>Events of a task</rdfs:comment>
+        <rdfs:label>task-events</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Seq"/>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-target">
+        <rdfs:comment>Main target entity of a task</rdfs:comment>
+        <rdfs:range rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Resource"/>
+        <rdfs:label>task-target</rdfs:label>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-status-change-date">
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        <rdfs:comment>Last status change date of a task</rdfs:comment>
+        <rdfs:label>task-status-change-date</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-lock">
+        <rdfs:label>task-lock</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        <rdfs:comment>lock status of a task</rdfs:comment>
+    </rdf:Property>
+   <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#task-log-message">
+        <rdfs:label>task-log-message</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#Task"/>
+        <rdfs:comment>log message of a task</rdfs:comment>
+    </rdf:Property>
+    <rdf:Property rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#command-name">
+        <rdfs:domain rdf:resource="http://www.opendepo.org/DepOnt/System/Tasks#CommanderExecuteEvent"/>
+        <rdfs:comment>The name of a Command that will be executed</rdfs:comment>
+        <rdfs:label>command-name</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Literal"/>
+    </rdf:Property>
+    <t:ModelChangeOp rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#ModelAlterOp">
+        <rdfs:label>ModelAlterOp</rdfs:label>
+        <rdfs:comment>An Alter operation</rdfs:comment>
+    </t:ModelChangeOp>
+    <t:ModelChangeOp rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#ModelAddOp">
+        <rdfs:comment>An Add operation</rdfs:comment>
+        <rdfs:label>ModelAddOp</rdfs:label>
+    </t:ModelChangeOp>
+    <t:ModelChangeOp rdf:about="http://www.opendepo.org/DepOnt/System/Tasks#ModelRemoveOp">
+        <rdfs:comment>A Remove operation</rdfs:comment>
+        <rdfs:label>ModelRemoveOp</rdfs:label>
+    </t:ModelChangeOp>
+</rdf:RDF>

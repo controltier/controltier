@@ -1,0 +1,164 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="TestBatch" default="execute" basedir=".">
+
+    <taskdef name="batch-request" classname="com.controltier.commander.tasks.resource.PerformBatchRequest"/>
+    <typedef name="batch-operation" classname="com.controltier.commander.types.BatchOperation"/>
+    <typedef name="stringparameter" classname="com.controltier.commander.types.StringParameter"/>
+    <typedef name="entityparameter" classname="com.controltier.commander.types.EntityParameter"/>
+    <typedef name="propertiesparameter" classname="com.controltier.commander.types.PropertiesParameter"/>
+    <typedef name="prop" classname="com.controltier.commander.types.PropertyDef"/>
+
+
+    <property name="project.name" value="Test1"/>
+    <property name="context.mapref" value=""/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+
+        <batch-request
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult"
+            comment="batch: create setting">
+
+            <batch-operation name="createObject">
+                    <setting
+                        description="A New Setting"
+                        project="${project.name}"
+                        name="mySetting1Uri"
+                        type="Setting"
+                        settingtype="mySetting1Uri"
+                        settingvalue="123"/>
+
+            </batch-operation>
+
+
+        </batch-request>
+        <echo>${myResult}</echo>
+
+        <batch-request
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult3"
+            comment="batch: create deployment">
+
+            <batch-operation name="createObject">
+                <deployment
+                    description="A New Deployment"
+                    project="${project.name}"
+                    name="deploymentName"
+                    type="Deployment"
+                    basedir="/base/dir"
+                    installroot="/install/root"
+                    startuprank="100"
+                    runlevel="4"
+                    />
+
+            </batch-operation>
+
+
+        </batch-request>
+        <echo>${myResult3}</echo>
+
+        <batch-request
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult4"
+            comment="batch: create assembly">
+
+            <batch-operation name="createObject">
+                <assembly
+                    description="A New Assembly"
+                    project="${project.name}"
+                    name="assemblyName"
+                    type="Assembly"
+                    includeexistingresources="true"
+                    />
+
+            </batch-operation>
+
+
+        </batch-request>
+        <echo>${myResult4}</echo>
+
+        <batch-request
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult5"
+            comment="batch: create node">
+
+            <batch-operation name="createObject">
+                <node
+                    description="A New Node"
+                    project="${project.name}"
+                    name="nodeName"
+                    type="Node"
+                    comment="hello"
+                    osfamily="unix"
+                    osname="linux"
+                    osarch="x86"
+                    osversion="2.6"
+                    hostname="bloo"
+                    />
+
+            </batch-operation>
+
+
+        </batch-request>
+        <echo>${myResult5}</echo>
+
+        <batch-request
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult6"
+            comment="batch: create package">
+
+            <batch-operation name="createObject">
+                <package
+                    description="A New Package"
+                    project="${project.name}"
+                    name="pkgName"
+                    type="Package"
+                    comment="hello"
+                    filename="packagename"
+                    filetype="pkg"
+                    base="/pkg/base"
+                    version="v12345"
+                    release="xRelease"
+                    arch="xArch"
+                    vendor="avendor"
+                    buildtime="sometime"
+                    restart="true"
+                    repourl="http://repo.url/url"
+                    installroot="iroot"
+                    releasetag="rtag"
+                    installrank="irank"
+                    />
+
+            </batch-operation>
+
+
+        </batch-request>
+        <echo>${myResult6}</echo>
+
+        <batch-request
+            serverUrl="http://localhost:8080/itnav/"
+            project="${project.name}"
+            resultproperty="myResult2"
+            comment="batch: testOperation">
+        <batch-operation name="testOperation">
+
+            <propertiesparameter>
+                <prop name="test1" value="something"/>
+                <prop name="test2" value="asdf"/>
+                <prop name="test3" value="adsfafaf"/>
+                <prop name="test4" value="z.jz.fz.f"/>
+            </propertiesparameter>
+        </batch-operation>
+        </batch-request>
+        <echo>${myResult2}</echo>
+    </target>
+</project>

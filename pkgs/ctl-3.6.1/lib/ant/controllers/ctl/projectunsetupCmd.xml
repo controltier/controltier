@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<project name="Unsetup" default="execute"
+         xmlns:ax="antlib:org.jwaresoftware.antxtras">
+  <description>
+    removes/archives project from framework
+  </description>
+  
+
+  <taskdef resource="org/jwaresoftware/antxtras/install/antlib.xml"
+           uri="ax:/antxtras.jwaresoftware.org"/>
+
+  <target name="execute"
+          depends="-pre-execute,-execute,-post-execute"/>
+  <target name="-pre-execute" depends="-post-opts"/>
+  <target name="-post-execute"/>
+
+  <target name="-execute">
+    <tstamp>
+      <format property="TIMESTAMP" pattern="yyyyMMdd-hhmm"/>
+    </tstamp>
+    <property name="archive.dir"
+              value="${framework.var.dir}/removed-projects/${opts.project}/${TIMESTAMP}"/>
+
+    <echo level="verbose">Archiving '${opts.project}' project directories...</echo>
+    <available property="resource.dir.exists"
+               type="dir" file="${framework.projects.dir}/${opts.project}/resources"/>
+
+
+    <ax:do if="resource.dir.exists">
+      <mkdir dir="${archive.dir}/resources"/>
+      <copy todir="${archive.dir}/resources">
+	<fileset dir="${framework.projects.dir}/${opts.project}/resources"/>
+      </copy>
+      <delete dir="${framework.projects.dir}/${opts.project}/resources"/>
+      <echo level="verbose">Archived '${opts.project}' resources data to: ${archive.dir}/resources</echo>
+    </ax:do>
+
+
+    <available property="module.dir.exists"
+               type="dir" file="${framework.projects.dir}/${opts.project}/lib"/>
+
+    <ax:do if="module.dir.exists">
+      <mkdir dir="${archive.dir}/lib"/>
+      <copy todir="${archive.dir}/lib">
+	<fileset dir="${framework.projects.dir}/${opts.project}/lib"/>
+      </copy>
+      <delete dir="${framework.projects.dir}/${opts.project}/lib"/>
+      <echo level="verbose">Archived '${opts.project}' lib data to: ${archive.dir}/lib</echo>
+    </ax:do>
+
+    <echo level="verbose">deleting project directory: ${framework.projects.dir}/${opts.project}</echo>
+    <delete dir="${framework.projects.dir}/${opts.project}"/>
+
+    <echo level="verbose">deleting temporary directories ...</echo>
+    <delete dir="${framework.var.dir}/tmp/downloads/${opts.project}"/>
+
+    <echo level="warning">Project '${opts.project}' removed. Data archived to: ${archive.dir}</echo>
+  </target>
+
+  <target name="-post-opts" depends="-getopts"/>
+  <target name="-getopts"
+          description="process opt args on command line">
+    <get-opts optsValue="${cmd.line}"
+              failonerror="true"
+              errorProperty="getopts.error"
+              usageProperty="getopts.usage">
+      <opts>
+	<opt parameter="name"
+             type="string"
+             required="false"
+             description="project name"
+             property="opts.project"/>
+	<opt parameter="objects"
+             type="boolean"
+             required="false"
+             description="archive object deployments"
+             property="opts.objects"/>
+	<opt parameter="modules"
+             type="boolean"
+             required="false"
+             description="archive module deployments"
+             property="opts.modules"/>
+      </opts>
+    </get-opts>
+  </target>
+</project>

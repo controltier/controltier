@@ -1,0 +1,525 @@
+<?xml version="1.0"?>
+<!--
+    Setup command line arg handler, called by setup or ctl-project
+        
+    Copyright 2002-2004 - ControlTier Software
+    $Revision: 2110 $
+-->
+<project name="adminCmd" default="framework">
+    <description>Setup command</description>
+    <tstamp/>
+
+    <taskdef resource="net/sf/antcontrib/antlib.xml">
+        <classpath>
+            <pathelement location="${ant.home}/lib/ant-contrib-1.0b1.jar"/>
+        </classpath>
+    </taskdef>
+
+ 
+    <!--
+      framework related operations, called by setup
+      -->
+    <target name="framework" depends="upgradeModuleLibdirs,modules.install">
+        <if>
+            <and>
+                <istrue value="${project.default.create}"/>
+                <isset property="project.default.name"/>
+            </and>
+            <then>
+                <property environment="USER_ENV"/>
+                <pathconvert property="converted.ctl.home">
+                    <path path="${ctl.home}"/>
+                </pathconvert>
+                <pathconvert property="converted.ctl.base">
+                    <path path="${ctl.base}"/>
+                </pathconvert>
+                <echo>creating default project &quot;${project.default.name}&quot; ...</echo>
+                <if>
+                    <os family="windows"/>
+                    <then>
+                        <exec executable="${converted.ctl.home}\bin\ctl-project.bat" dir="${converted.ctl.base}" newenvironment="true" failonerror="true">
+                            <env key="CTL_HOME" value="${converted.ctl.home}"/>
+                            <env key="CTL_BASE" value="${converted.ctl.base}"/>
+                            <env key="JAVA_HOME" value="${USER_ENV.JAVA_HOME}"/>
+                            <arg line="-p ${project.default.name} -c create"/>
+                        </exec>
+                    </then>
+                    <else>
+                        <exec executable="${ctl.home}/bin/ctl-project">
+                            <arg line="-p ${project.default.name} -c create"/>
+                        </exec>
+                    </else>
+                </if>
+            </then>
+        </if>
+
+        <for param="ext" list="${framework.exts}">
+            <sequential >
+                <if>
+                    <available file="${ctl.home}/lib/extensions/@{ext}/bins/post-setup.xml"/>
+                    <then>
+                        <ant antfile="${ctl.home}/lib/extensions/@{ext}/bins/post-setup.xml" inheritall="true" >
+                        </ant>
+                    </then>
+                </if>
+            </sequential>
+        </for>
+    </target>
+
+    <target name="modules.install" depends="setup-directories,modules.fromDir,modules.fromJar"/>
+
+    <target name="modules.fromDir">
+    </target>
+
+    <target name="modules.fromJar">
+
+        <for param="jar">
+            <path>
+                <fileset dir="${framework.modules.dir}">
+                    <include name="*.jar"/>
+                </fileset>
+            </path>
+            <sequential>
+                <antcall target="installJar">
+                    <param name="moduleJar" value="@{jar}"/>
+                </antcall>
+            </sequential>
+        </for>
+
+    </target>
+
+    <target name="installJar" if="moduleJar">
+        <basename property="jarBase"
+            file="${moduleJar}"
+            suffix=".jar"/>
+        <mkdir dir="${framework.modules.dir}/${jarBase}"/>
+        <unjar src="${moduleJar}"
+            dest="${framework.modules.dir}/${jarBase}"/>
+    </target>
+
+
+    <!--
+	Setup framework level directories for logs etc, called by
+	setup
+	-->
+    <target name="setup-directories"
+        depends="inquire-properties-regenerate,generate-etc-properties,generate-log4j-properties">
+        <property file="${ctl.base}/etc/framework.properties"/>
+        <property file="${ctl.base}/etc/project.properties"/>
+        <mkdir dir="${framework.var.dir}"/>
+        <mkdir dir="${framework.var.dir}/tmp"/>
+        <mkdir dir="${framework.logs.dir}"/>
+        <mkdir dir="${framework.etc.dir}"/>
+        <mkdir dir="${framework.projects.dir}"/>
+        <mkdir dir="${framework.modules.dir}"/>
+	<mkdir dir="${framework.src.dir}"/>
+        <mkdir dir="${ctl.base}/etc/extensions"/>
+        <antcall target="installExtensionConfig">
+            <param name="config.src.dir" value="${ctl.home}/lib/extensions"/>
+            <param name="config.dest.dir" value="${ctl.base}/etc/extensions"/>
+        </antcall>
+    </target>
+
+    <!-- sets a property if the setup command had -f (force) flag -->
+    <target name="inquire-properties-regenerate">
+        <condition property="framework.properties.regenerate.true">
+            <or>
+                <istrue value="${setup.cfg.generate}"/>
+                <not>
+                    <and>
+                        <available file="${ctl.base}/etc/framework.properties"/>
+                        <available file="${ctl.base}/etc/project.properties"/>
+                        <available file="${ctl.base}/etc/modules.properties"/>
+                        <available file="${ctl.base}/etc/resource.properties"/>
+                        <available file="${ctl.base}/etc/resources.properties"/>
+                        <available file="${ctl.base}/etc/profile"/>
+                        <available file="${ctl.base}/etc/profile.bat"/>
+                    </and>
+                </not>
+            </or>
+        </condition>
+        <condition property="log4j.properties.regenerate.true">
+            <or>
+                <istrue value="${setup.cfg.generate}"/>
+                <not>
+                    <available file="${ctl.base}/etc/log4j.properties"/>
+                </not>
+            </or>
+        </condition>
+    </target>
+
+    <macrodef name="backup-file-with-datestamp">
+        <attribute name="file"/>
+        <sequential>
+            <if>
+                <available file="@{file}"/>
+                <then>
+                    <copy tofile="@{file}.${DSTAMP}-${TSTAMP}.backup" overwrite="true">
+                        <fileset file="@{file}"/>
+                    </copy>
+                </then>
+            </if>
+        </sequential>
+    </macrodef>
+    
+    <!-- generate framework.properties -->
+    <property environment="env"/>
+    <target name="generate-etc-properties" if="framework.properties.regenerate.true">
+        <!-- backslashes in windows paths must be double escaped for properties files
+        -->
+        <property name="regex.bs" value="\\"/>
+        <property name="regex.repl.bs" value="\\\\"/>
+        <property name="regex.repl.fs" value="/"/>
+
+        <filter filtersfile="${ctl.base}/etc/preferences.properties"/>
+
+        <!--
+            The ctl.base property is put into the acls.xml file like this:
+            <!DOCTYPE acls SYSTEM "file://@ctl.base@/etc/acls.dtd">
+            We need windows paths to look like this when it is inserted:
+                /d:/path/blah
+            result:
+                file:///d:/path/blah
+        -->
+        <!-- replace path starting like "d:" with "/d:".  Won't affect absolute unix paths: "/..." -->
+        <propertyregex
+            property="ctl.base.asUrl"
+            input="${ctl.base}"
+            defaultValue="${ctl.base}"
+            regexp="(^\w:)" replace="/\1" override="true"/>
+        <!-- replace \ with / -->
+        <propertyregex
+            property="ctl.base.asUrl"
+            input="${ctl.base.asUrl}"
+            defaultValue="${ctl.base.asUrl}"
+            regexp="${regex.bs}" replace="/" override="true"/>
+        <!-- use new value as ctl.base filter -->
+        <filter token="ctl.base" value="${ctl.base.asUrl}"/>
+
+        <if>
+            <available file="${ctl.base}/etc/acls.xml"/>
+            <then>
+                <echo level="warning">File acls.xml already exists, copying backup to: ${ctl.base}/etc/acls.xml.${DSTAMP}-${TSTAMP}.backup</echo>
+            </then>
+        </if>
+        <backup-file-with-datestamp file="${ctl.base}/etc/acls.xml"/>
+
+        <copy file="${ctl.home}/lib/templates/etc/acls.xml.template"
+            tofile="${ctl.base}/etc/acls.xml"
+            overwrite="true"
+            filtering="true"/>
+        <chmod file="${ctl.base}/etc/acls.xml" perm="444"/>
+        <copy file="${ctl.home}/etc/acls.dtd"
+            tofile="${ctl.base}/etc/acls.dtd"
+            overwrite="true"
+            filtering="false"/>
+        <copy file="${ctl.home}/etc/jndi.properties.sample"
+            tofile="${ctl.base}/etc/jndi.properties.sample"
+            overwrite="true"
+            filtering="false"/>
+
+        <backup-file-with-datestamp file="${ctl.base}/etc/admin.aclpolicy"/>
+        <copy file="${ctl.home}/lib/templates/etc/admin.aclpolicy.template"
+            tofile="${ctl.base}/etc/admin.aclpolicy"
+            overwrite="true"
+            filtering="true"/>
+        <chmod file="${ctl.base}/etc/admin.aclpolicy" perm="444"/>
+
+        <!-- set ctl.base filter back to original -->
+        <filter token="ctl.base" value="${ctl.base}"/>
+
+        <!-- use unaltered path properties in the profile files. -->
+        <copy file="${ctl.home}/lib/templates/etc/profile.template"
+            tofile="${ctl.base}/etc/profile"
+            overwrite="true"
+            filtering="true"/>
+        <copy file="${ctl.home}/lib/templates/etc/profile.bat.template"
+            tofile="${ctl.base}/etc/profile.bat"
+            overwrite="true"
+            filtering="true"/>
+
+        <!-- Now replace \ with \\ for proper escaping in properties files. -->
+        <propertyregex
+            property="framework.projects.dir.escaped"
+            input="${framework.projects.dir}"
+            defaultValue="${framework.projects.dir}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="framework.etc.dir.escaped"
+            input="${framework.etc.dir}"
+            defaultValue="${framework.etc.dir}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="framework.var.dir.escaped"
+            input="${framework.var.dir}"
+            defaultValue="${framework.var.dir}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="framework.src.dir.escaped"
+            input="${framework.src.dir}"
+            defaultValue="${framework.src.dir}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="ctl.home.escaped"
+            input="${ctl.home}"
+            defaultValue="${ctl.home}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="ctl.base.escaped"
+            input="${ctl.base}"
+            defaultValue="${ctl.base}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="java.home.escaped"
+            input="${java.home}"
+            defaultValue="${java.home}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="ant.home.escaped"
+            input="${ant.home}"
+            defaultValue="${ant.home}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="file.separator.escaped"
+            input="${file.separator}"
+            defaultValue="${file.separator}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="user.home.escaped"
+            input="${user.home}"
+            defaultValue="${user.home}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+        <propertyregex
+            property="framework.ctl-project.create.buildfile.escaped"
+            input="${framework.ctl-project.create.buildfile}"
+            defaultValue="${framework.ctl-project.create.buildfile}"
+            regexp="${regex.bs}" replace="${regex.repl.fs}" global="true" override="true"/>
+
+        <filter token="framework.projects.dir" value="${framework.projects.dir.escaped}"/>
+        <filter token="framework.etc.dir" value="${framework.etc.dir.escaped}"/>
+        <filter token="framework.var.dir" value="${framework.var.dir.escaped}"/>
+        <filter token="framework.src.dir" value="${framework.src.dir.escaped}"/>
+        <filter token="ctl.home" value="${ctl.home.escaped}"/>
+        <filter token="ctl.base" value="${ctl.base.escaped}"/>
+        <filter token="java.home" value="${java.home.escaped}"/>
+        <filter token="user.home" value="${user.home.escaped}"/>
+        <filter token="ant.home" value="${ant.home.escaped}"/>
+        <filter token="file.separator" value="${file.separator.escaped}"/>
+        <filter token="framework.ctl-project.create.buildfile" value="${framework.ctl-project.create.buildfile.escaped}"/>
+        <filter token="framework.node.hostname" value="${framework.node.hostname}"/>
+        <property name="framework.node.name" value="${framework.node.hostname}"/> <!--default-->
+        <filter token="framework.node.name" value="${framework.node.name}"/>
+        <property name="framework.node.type" value="Node"/> <!--default-->
+        <filter token="framework.node.type" value="${framework.node.type}"/>
+
+
+        <backup-file-with-datestamp file="${ctl.base}/etc/framework.properties"/>
+        <copy file="${ctl.home}/lib/templates/etc/framework.properties.template"
+            tofile="${ctl.base}/etc/framework.properties"
+            overwrite="true"
+            filtering="true"/>
+        <copy file="${ctl.home}/lib/templates/etc/modules.properties.template"
+            tofile="${ctl.base}/etc/modules.properties"
+            overwrite="true"
+            filtering="true"/>
+        <copy file="${ctl.home}/lib/templates/etc/resources.properties.template"
+            tofile="${ctl.base}/etc/resources.properties"
+            overwrite="true"
+            filtering="true"/>
+        <copy file="${ctl.home}/lib/templates/etc/resource.properties.template"
+            tofile="${ctl.base}/etc/resource.properties"
+            overwrite="true"
+            filtering="true"/>
+        <copy file="${ctl.home}/lib/templates/etc/project.properties.template"
+            tofile="${ctl.base}/etc/project.properties"
+            overwrite="true"
+            filtering="true"/>
+
+        <osfamily property="os.family"/>
+        <filter token="os.family" value="${os.family}"/>
+        <filter token="os.arch" value="${os.arch}"/>
+        <filter token="os.name" value="${os.name}"/>
+        <filter token="os.version" value="${os.version}"/>
+        <copy file="${ctl.home}/lib/templates/etc/node.properties.template"
+            tofile="${ctl.base}/etc/node.properties"
+            overwrite="true"
+            filtering="true"/>
+    </target>
+
+    <target name="installExtensionConfig">
+
+        <if>
+            <available file="${config.src.dir}"/>
+            <then>
+
+                <for param="extDir">
+                    <path>
+                        <dirset dir="${config.src.dir}">
+                            <include name="*"/>
+                        </dirset>
+                    </path>
+                    <sequential>
+                        <antcall target="copyExtensionConfig">
+                            <param name="extDir" value="@{extDir}"/>
+                            <param name="config.dest.dir" value="${config.dest.dir}"/>
+                        </antcall>
+                    </sequential>
+                </for>
+
+            </then>
+            <else>
+                <echo level="warning">config.src.dir not found: ${config.src.dir}</echo>
+            </else>
+        </if>
+
+    </target>
+
+    <target name="copyExtensionConfig">
+        <basename file="${extDir}"
+            property="extDirBase"/>
+        <copy todir="${config.dest.dir}/${extDirBase}">
+            <mapper type="flatten"/>
+            <fileset dir="${extDir}">
+                <include name="**/*.properties"/>
+            </fileset>
+        </copy>
+        <echo level="info">Updated extension configuration: ${extDirBase}</echo>
+    </target>
+
+    <!-- Generate log4j.properties -->
+    <target name="generate-log4j-properties"
+        if="log4j.properties.regenerate.true" depends="generate-etc-properties">
+        <property file="${ctl.base}/etc/framework.properties"/>
+
+        <!-- need to normalize windows paths to use / in log4j.properties -->
+        <propertyregex property="altered.framework.logs.dir"
+            input="${framework.logs.dir}"
+            regexp="${regex.bs}"
+            replace="/"
+            global="true"
+            defaultValue="${framework.logs.dir}"/>
+        <filter token="framework.logs.dir" value="${altered.framework.logs.dir}"/>
+        <filter token="framework.server.hostname" value="${framework.server.hostname}"/>
+
+        <backup-file-with-datestamp file="${ctl.base}/etc/log4j.properties"/>
+        <copy
+            file="${ctl.home}/lib/templates/etc/log4j.properties.template"
+            tofile="${ctl.base}/etc/log4j.properties"
+            overwrite="true"
+            filtering="true"/>
+        <copy
+            file="${ctl.home}/lib/templates/etc/console-log4j.properties.template"
+            tofile="${ctl.base}/etc/console-log4j.properties"
+            overwrite="true"
+            filtering="true"/>
+
+    </target>
+
+    <target name="upgradeModuleLibdirs">
+        <if>
+            <and>
+                <available file="${ctl.home}/lib/ant/modules" type="dir"/>
+                <not>
+                    <available file="${ctl.home}/modules" type="dir"/>
+                </not>
+            </and>
+            <then>
+                <move todir="${ctl.home}/modules">
+                    <fileset dir="${ctl.home}/lib/ant/modules"/>
+                </move>
+                <echo>Upgraded ctl.home to use new module directory: ${ctl.home}/modules</echo>
+
+            </then>
+        </if>
+        <if>
+            <and>
+                <available file="${ctl.base}/lib/ant/modules" type="dir"/>
+                <not>
+                    <available file="${ctl.base}/modules" type="dir"/>
+                </not>
+            </and>
+            <then>
+                <move todir="${ctl.base}/modules">
+                    <fileset dir="${ctl.base}/lib/ant/modules"/>
+                </move>
+                <echo>Upgraded framework to use new module directory: ${ctl.base}/modules</echo>
+
+            </then>
+        </if>
+        <if>
+            <available file="${ctl.base}/etc/framework.properties"/>
+            <then>
+                <copy tofile="${ctl.base}/etc/framework.properties.orig" overwrite="true">
+                    <fileset file="${ctl.base}/etc/framework.properties"/>
+                </copy>
+                <property name="ctl.modules.dir" value="${ctl.base}/modules"/>
+                <pathconvert property="converted.ctl.modules.dir">
+                    <path path="${ctl.modules.dir}"/>
+                </pathconvert>
+                <if>
+                    <os family="windows"/>
+                    <then>
+                        <pathconvert property="regex-escaped.ctl.modules.dir" dirsep="\\\\">
+                            <path path="${ctl.modules.dir}"/>
+                        </pathconvert>
+                    </then>
+                    <else>
+                        <property name="regex-escaped.ctl.modules.dir" value="${converted.ctl.modules.dir}"/>
+                    </else>
+                </if>
+                <echo >framework.modules.dir: ${regex-escaped.ctl.modules.dir}</echo>
+
+                <copy tofile="${ctl.base}/etc/framework.properties" overwrite="true">
+                    <filterchain>
+                        <replaceregex flags="si"
+                                      pattern="^framework\.modules\.dir *=(.*)$"
+                                      replace="framework\.modules\.dir = ${regex-escaped.ctl.modules.dir}"/>
+                    </filterchain>
+                    <fileset file="${ctl.base}/etc/framework.properties.orig"/>
+                </copy>
+            </then>
+        </if>
+        <if>
+            <available file="${ctl.base}/projects" type="dir"/>
+            <then>
+
+                <for param="project">
+                    <path>
+                        <dirset dir="${ctl.base}/projects" includes="*"/>
+                    </path>
+                    <sequential>
+                        <if>
+                            <and>
+                                <available file="@{project}/lib/ant/modules" type="dir"/>
+                                <not>
+                                    <available file="@{project}/modules" type="dir"/>
+                                </not>
+                            </and>
+                            <then>
+                                <move todir="@{project}/modules">
+                                    <fileset dir="@{project}/lib/ant/modules"/>
+                                </move>
+                                <copy tofile="@{project}/etc/modules.properties.orig" overwrite="true">
+                                    <fileset file="@{project}/etc/modules.properties"/>
+                                </copy>
+                                <copy tofile="@{project}/etc/modules.properties" overwrite="true">
+                                    <filterchain>
+                                        <replaceregex flags="si"
+                                                      pattern="^modules\.dir *=(.*)$"
+                                                      replace="modules\.dir = @{project}/modules"/>
+                                    </filterchain>
+                                    <fileset file="@{project}/etc/modules.properties.orig"/>
+                                </copy>
+                                <echo>Upgraded @{project} project to use new module directory: @{project}/modules</echo>
+                            </then>
+                        </if>
+                    </sequential>
+                </for>
+
+            </then>
+        </if>
+
+    </target>
+
+</project>
+

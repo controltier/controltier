@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<process-flow-set>
+<process-flow>
+  <task id="default:Deployment:tomcat1:Deploy:localhost"
+        indent="0">
+    <processdef valid="true" haschildren="true">
+      <project>default</project>
+      <command>Deploy</command>
+      <node>localhost</node>
+      <maprefUri>
+      http://www.opendepo.org/ct/default/Objects#obj_2d</maprefUri>
+      <object>tomcat1</object>
+      <type>Deployment</type>
+    </processdef>
+    <children>
+      <task id="default:Deployment:tomcat1:Packages-Install:localhost"
+            indent="1">
+        <processdef valid="true" haschildren="false">
+          <project>default</project>
+          <command>Packages-Install</command>
+          <node>localhost</node>
+          <maprefUri>
+          http://www.opendepo.org/ct/default/Objects#obj_2f</maprefUri>
+          <object>tomcats</object>
+          <type>Site</type>
+        </processdef>
+        </task>
+    </children>
+    </task>
+</process-flow>
+</process-flow-set>

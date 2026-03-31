@@ -1,0 +1,115 @@
+<!--
+  Tests the ResourceUpdate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="ResourceUpdate" default="execute" basedir=".">
+
+    <taskdef name="template-create" classname="com.controltier.commander.tasks.document.TemplateCreate"/>
+    <taskdef name="taskquery" classname="com.controltier.commander.tasks.task.TaskQuery"/>
+    <taskdef name="task-get" classname="com.controltier.commander.tasks.task.TaskGet"/>
+    <taskdef name="task-info" classname="com.controltier.commander.tasks.task.TaskInfo"/>
+    <typedef name="context" classname="com.controltier.commander.types.Context"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="project.name" value="CNETLive"/>
+    <property name="context.type" value="ApachePreWeb"/>
+    <property name="context.name" value="test-ApachePreWeb-blah"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav/"/>
+    <property name="passfile" value="ad-pass.txt"/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+        <taskquery
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            resultproperty="tasks.maprefs">
+            <context
+                project="${project.name}"
+                resourceType="${context.type}"
+                resourceName="${context.name}"/>
+        </taskquery>
+        <echo>results: ${tasks.maprefs}
+        </echo>
+        <foreach list="${tasks.maprefs}" inheritAll="true"
+            target="getATask" param="task.mapref"/>
+
+
+    </target>
+    <target name="getATask" if="task.mapref">
+        <echo>Executing foreach for: ${task.mapref}</echo>
+        <task-get
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            id="task.id"
+            project="${project.name}"
+            resultproperty="empty"
+            maprefuri="${task.mapref}"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="name"
+            resultproperty="task.name"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="targetname"
+            resultproperty="task.targetname"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="targettype"
+            resultproperty="task.targettype"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="command"
+            resultproperty="task.command"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="targeturi"
+            resultproperty="task.targeturi"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="maprefuri"
+            resultproperty="task.maprefuri"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="priority"
+            resultproperty="task.priority"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="status"
+            resultproperty="task.status"
+            refid="task.id"/>
+        <task-info
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            field="locked"
+            resultproperty="task.locked"
+            refid="task.id"/>
+        <echo>
+           Task queried: ${task.mapref}
+           (Task URI: ${task.maprefuri})
+           Task Name: ${task.name}
+           Task Target: ${task.targetname} ( ${task.targettype} )
+           Task Target URI: ${task.targeturi}
+           Task Command: ${task.command}
+           Task Status: ${task.status}
+           Task Priority: ${task.priority}
+           Task Locked? ${task.locked}
+        </echo>
+    </target>
+</project>

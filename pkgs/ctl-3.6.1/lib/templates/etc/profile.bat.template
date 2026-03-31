@@ -1,0 +1,16 @@
+set CTL_HOME=@ctl.home@
+
+set CTL_BASE=@ctl.base@
+
+set JAVA_HOME=@user.java_home@
+
+:: Unsetting JRE_HOME to ensure there is no conflict with JAVA_HOME
+(set JRE_HOME=)
+
+set ANT_HOME=@ant.home@
+
+set FRAMEWORK_NODE=@framework.node.hostname@
+
+set Path=%JAVA_HOME%\bin;%CTL_HOME%\bin;%Path%
+
+set MAIN_CLASSNAME=@framework.ctl.classname@

@@ -1,0 +1,106 @@
+# rule file for query service
+@prefix depo: <http://www.opendepo.org/DepOnt#>.
+@prefix dsys: <http://www.opendepo.org/DepOnt/System#>.
+@include <RDFS>.
+
+
+#  order applied to instances
+
+[ -> (depo:Resource rdfs:subClassOf dsys:Object) ]
+
+[resourceOrder: (?A rdf:type ?C), (?C rdfs:subClassOf dsys:Object), (?C depo:order ?D) -> (?A depo:order ?D)]
+
+
+#  subproperties of depo:resources, based on order of child.
+#  use backward rule engine
+
+[orderedResources1: 
+    (?A depo:deployments ?B)
+        <- (?A depo:resources ?B),
+            (?B depo:order depo:Deployment) ]
+[orderedResources2: 
+    (?A depo:assemblies ?B)
+        <- (?A depo:resources ?B), 
+            (?B depo:order depo:Assembly) ]
+[orderedResources3: 
+    (?A depo:nodes ?B)
+        <- (?A depo:resources ?B), 
+            (?B depo:order depo:Node) ]
+[orderedResources4:  
+    (?A depo:settings ?B)
+        <- (?A depo:resources ?B), 
+            (?B depo:order depo:Setting) ]
+[orderedResources5: 
+    (?A depo:statistics ?B)
+        <- (?A depo:resources ?B), 
+            (?B depo:order depo:Statistic) ]
+[orderedResources6: 
+    (?A depo:packages ?B) 
+        <- (?A depo:resources ?B), 
+            (?B depo:order depo:Package) ]
+[orderedResources7:
+    (?A depo:services ?B)
+        <- (?A depo:resources ?B),
+            (?B depo:order depo:Service) ]
+[orderedResources8:
+    (?A depo:mediators ?B)
+        <- (?A depo:resources ?B),
+            (?B depo:order depo:Mediator) ]
+
+
+# define resources property to be transitive, using a different property
+[resourceDependency1: 
+    (?A depo:resources ?B) 
+        -> (?A depo:depends-on ?B) ]
+[resourceDependency2: 
+    (?A depo:depends-on ?B), 
+    (?B depo:depends-on ?C)
+        -> (?A depo:depends-on ?C) ]
+
+# add dependency for Patterns
+[patternDependency1: 
+    (?A depo:pattern-resources ?B) 
+        -> (?A depo:pattern-depends-on ?B) ]
+[patternDependency2: 
+    (?A depo:pattern-depends-on ?B) 
+    (?B depo:resources ?C) 
+        -> (?A depo:pattern-depends-on ?C) ]
+
+# define properties for a resource based on its version history
+[historyLastModified1: 
+    (?A dsys:last-modified ?D) 
+        <- (?A dsys:version-history ?V), 
+            (?V dsys:head-revision ?R), 
+            (?R dsys:revision-timestamp ?D) ]
+            
+[historyLastAuthor:
+    (?A dsys:last-author ?D) 
+        <- (?A dsys:version-history ?V), 
+            (?V dsys:head-revision ?R), 
+            (?R dsys:revision-author ?D) ]
+
+[historyLastComment:
+    (?A dsys:last-comment ?D)
+        <- (?A dsys:version-history ?V),
+            (?V dsys:head-revision ?R),
+            (?R dsys:revision-comment ?D) ]
+            
+[historyOriginalAuthor:
+    (?A dsys:original-author ?D) 
+        <- (?A dsys:version-history ?V), 
+            (?V dsys:revision ?R), 
+            (?R dsys:revision-serial 1),
+            (?R dsys:revision-author ?D)]
+
+[historyCreationDate:
+    (?A dsys:creation-date ?D)
+        <- (?A dsys:version-history ?V),
+            (?V dsys:revision ?R),
+            (?R dsys:revision-serial 1),
+            (?R dsys:revision-timestamp ?D)]
+
+[historyLastType:
+    (?A dsys:last-revision-type ?D)
+        <- (?A dsys:version-history ?V),
+            (?V dsys:head-revision ?R),
+            (?R dsys:revision-type ?D) ]

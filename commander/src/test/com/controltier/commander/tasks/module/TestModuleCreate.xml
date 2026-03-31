@@ -1,0 +1,57 @@
+<!--
+  Tests the ModuleCreate class, run as so:
+  CLASSPATH=$ANT_HOME/lib/ant.jar:$ANTDEPO_HOME/lib/antdepo-<ver>.jar:$ANTDEPO_HOME/maven/respository/itnav/jars/itnav-1.2.2.jar \
+  ant -f ResourceUpdate.xml
+  -->
+<project name="TestModuleCreate" default="execute" basedir=".">
+
+    <taskdef name="module-create" classname="com.controltier.commander.tasks.module.ModuleCreate"/>
+    <typedef name="module" classname="com.controltier.commander.types.Module"/>
+    <typedef name="command" classname="com.controltier.commander.types.Command"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="task.mapref" value="http://www.opendepo.org/ct/CNETLive/Tasks#task_7"/>
+    <property name="project.name" value="TestA"/>
+    <property name="context.type" value="ApachePreWeb"/>
+    <property name="context.name" value="test-ApachePreWeb-blah"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav/"/>
+    <property name="passfile" value="ad-pass.txt"/>
+    <target name="execute">
+        <echo>project: ${project.name}</echo>
+
+        <module-create
+            serverUrl="${server.url}"
+            passfile="${passfile}"
+            project="${project.name}"
+            comment="created via ant-task"
+            resultproperty="res">
+            <module name="TestModuleA"
+                description="blah test"
+                author="testuser"
+                comment="created via ant-task"
+                project="${project.name}"
+                basedir="/var/test/something"
+                loggerName="TestModule.logger"
+                proximityConstraint="1"
+                directionConstraint="internal">
+                <command name="Update"
+                    description="performs an update, with sound effects"
+                    executionString="bash"
+                    argumentString="doupdate -rockon"/>
+                <command name="Start"
+                    description="start the module"
+                    executionString="modulectl"
+                    argumentString="start"/>
+                <command name="Stop"
+                    description="stop the module"
+                    executionString="modulectl"
+                    argumentString="stop"/>
+            </module>
+        </module-create>
+        <echo>
+            module-create returned: ${res}
+        </echo>
+    </target>
+</project>

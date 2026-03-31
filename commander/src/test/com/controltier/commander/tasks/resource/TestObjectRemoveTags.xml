@@ -1,0 +1,26 @@
+<!--
+  Tests the ResourceRemoveTags class
+  -->
+<project name="ResourceRemoveTags" default="execute" basedir=".">
+
+   <taskdef name="resource-removetags" classname="com.controltier.commander.tasks.resource.ResourceRemoveTagsgsgs"/>
+
+
+   <target name="execute">
+
+      <resource-removetags
+          serverUrl="http://localhost:8080/itnav"
+          project="Frog"
+          resultproperty="myResult"
+          comment="Removed tags via Commander"
+          referrerTags="reftag1, reftag2"
+          referrerTag="reftag3"
+          tags="restag1, restag2"
+          tag="restag3">
+
+         <resource  maprefUri="http://www.controltier.com/dev/greg/ct/ContentApp/Objects#obj_f"/>
+
+      </resource-removetags>
+      
+   </target> 
+</project> 

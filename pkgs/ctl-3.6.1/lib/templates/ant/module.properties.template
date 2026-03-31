@@ -1,0 +1,8 @@
+module.name = @module.name@
+module.description = 
+module.commands = 
+module.logger.name = @module.name@
+module.version = 0
+module.author = @module.author@
+module.builder = @module.builder@
+module.build.date = @module.build.date@

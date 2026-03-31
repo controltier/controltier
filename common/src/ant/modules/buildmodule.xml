@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+$Id: buildmodule.xml 8892 2008-11-26 21:38:58Z gschueler $
+-->
+
+<project name="buildmodule" basedir="." default="execute">
+  <taskdef resource="net/sf/antcontrib/antlib.xml"/>
+  <taskdef name="converttypexml" classname="com.controltier.shared.tasks.ConvertTypeXML"/>
+  <taskdef name="generatetypexmlhandlers" classname="com.controltier.shared.tasks.GenerateTypeXMLHandlers"/>
+  <taskdef name="xpathquery" classname="com.controltier.shared.tasks.XPathQuery"/>
+
+
+  <property name="build.command.name" value="buildmodule"/>
+  <property name="module.version" value="1"/>
+  <property name="module.jar.name.includesVersion" value="true"/>
+
+
+  <tstamp>
+    <format property="date" pattern="yyyyMMdd"/>
+  </tstamp>
+
+  <description>
+    Builds a module into a module jar
+    usage: ant -f buildmodule.xml -Dmodule.name=Name -Dmodule.dir=/path/to/moduledir -Dmodule.targetdir=/path/to/dest [ -Dmodule.version=X ] [ -Dbuild.command.name=buildcommandname ]
+  </description>
+
+  <target name="execute" depends="init">
+    <if>
+      <available file="${module.dir}/type.xml"/>
+      <then>
+
+
+	<!-- allow pre-build ant file -->
+	<if>
+	  <available file="${module.dir}/pre-build.xml"/>
+	  <then>
+	    <ant dir="${module.dir}" inheritall="false" antfile="${module.dir}/pre-build.xml">
+	      <property name="module.name" value="${module.name}"/>
+	      <property name="module.version" value="${module.version}"/>
+	      <property name="module.dir" value="${module.dir}"/>
+	      <property name="module.targetdir" value="${module.targetdir}"/>
+          <property name="version.number" value="${version.number}"/>
+          <property name="version.build" value="${version.build}"/>
+	    </ant>
+	  </then>
+	</if>
+
+	<!-- build using module or project build file -->
+	<if>
+	  <available file="${module.dir}/buildtype.xml"/>
+	  <then>
+	    <ant antfile="${module.dir}/buildtype.xml" dir="${module.dir}" inheritall="false">
+	      <property name="module.name" value="${module.name}"/>
+	      <property name="module.version" value="${module.version}"/>
+	      <property name="module.dir" value="${module.dir}"/>
+	      <property name="module.targetdir" value="${module.targetdir}"/>
+          <property name="version.number" value="${version.number}"/>
+          <property name="version.build" value="${version.build}"/>
+	    </ant>
+	  </then>
+	  <else>
+	    <build-module name="${module.name}" dir="${module.dir}" version="${module.version}"/>
+	  </else>
+	</if>
+      </then>
+    </if>
+  </target>
+
+  <target name="init">
+    <fail unless="module.name">module.name property is not defined</fail>
+    <fail unless="module.version">module.version property is not defined</fail>
+    <fail unless="module.dir">module.dir property is not defined</fail>
+    <fail unless="module.targetdir">module.targetdir property is not defined</fail>
+    <property name="version.number" value="0"/>
+    <property name="version.build" value="${date}"/>
+  </target>
+
+
+  <macrodef name="build-module">
+    <attribute name="dir" />
+    <attribute name="name" />
+    <attribute name="version"  default="1"/>
+    <attribute name="superversion"  default="1"/>
+    <sequential >
+
+      <echo level="info">converting type.xml for module: @{name}</echo>
+      <converttypexml
+	  to="rdf"
+	  outmodulerdf="@{dir}/module.rdf"
+	  outtyperdf="@{dir}/type.rdf"
+	  typexml="@{dir}/type.xml"
+	  rdfformat="RDF/XML-ABBREV"/>
+      <echo level="info">generating handlers...</echo>
+      <generatetypexmlhandlers typexml="@{dir}/type.xml"/>
+      <xpathquery
+	  xpath="//type[@name='@{name}']/supertype/typereference/@name"
+	  xmldocument="@{dir}/type.xml"
+	  resultproperty="temp.@{name}.supertype"
+	  failifmultiplematches="true"/>
+      <echo level="verbose">Module @{name} had supertype: ${temp.@{name}.supertype}</echo>
+      <echo level="info">packaging module: @{name}</echo>
+      <echo level="verbose">jar'ing module directory: @{dir}</echo>
+      <var name="module.jar.name" unset="true"/>
+      <if>
+	<equals arg1="true" arg2="${module.jar.name.includesVersion}"/>
+	<then>
+	  <var name="module.jar.name" value="@{name}-@{version}"/>
+	</then>
+	<else>
+	  <var name="module.jar.name" value="@{name}"/>
+
+	</else>
+      </if>
+      <if>
+	<available file="@{dir}/module.properties"/>
+	<then>
+	  <!-- modify module.properties to set module.version -->
+	  <copy file="@{dir}/module.properties" tofile="@{dir}/module.properties.temp"
+		filtering="false" overwrite="true">
+	    <filterchain >
+	      <replaceregex flags="si" pattern="^module\.version *=(.*)$"
+			    replace="module.version = @{version}"/>
+	      <replaceregex flags="si" pattern="^module\.supermodule\.(.*?)\.version *=(.*)$"
+			    replace="module.supermodule.\1.version = @{superversion}"/>
+	    </filterchain>
+	  </copy>
+	  <!-- Copy/delete sequence avoids a potential Windows issue affecting move task-->
+	  <copy file="@{dir}/module.properties.temp" tofile="@{dir}/module.properties" overwrite="true"/>
+	  <delete file="@{dir}/module.properties.temp"/>
+	</then>
+      </if>
+      <jar destfile="${module.targetdir}/${module.jar.name}.jar"
+	   basedir="@{dir}"
+	   excludes="**/CVS">
+	<manifest >
+	  <attribute name="Built-By" value="${user.name}"/>
+	  <attribute name="Build-Date" value="${date}"/>
+	  <attribute name="Module-Version" value="@{version}"/>
+	  <attribute name="Antdepo-Version" value="1.2"/>
+	  <attribute name="Module-Type" value="true"/>
+	  <attribute name="Archive-Type" value="Module"/>
+	  <attribute name="Module-Supertype-Name" value="${temp.@{name}.supertype}"/>
+	  <attribute name="Module-Name" value="@{name}"/>
+	  <attribute name="Build-Command" value="${build.command.name}" />
+      <attribute name="X-CTIER-VERSION-NUMBER" value="${version.number}"/>
+      <attribute name="X-CTIER-BUILD-NUMBER" value="${version.build}"/>
+	</manifest>
+      </jar>
+    </sequential>
+
+  </macrodef>
+
+</project>

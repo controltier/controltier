@@ -1,0 +1,134 @@
+<?xml version="1.0"?>
+<!--
+    post-setup.xml script called by "ctl-setup" tool's adminCmd.xml handler, at post-setup phase.
+
+    Rewrites the $CTL_BASE/etc/framework.properties file to change these property values:
+
+    framework.workbench.integration=true
+    framework.nodeauthentication.classname=com.controltier.commander.authentication.WorkbenchNodeAuthResolutionStrategy
+    framework.centraldispatcher.classname=com.controltier.commander.services.CtlcenterCentralDispatcher
+-->
+<project name="commander-post-setup" default="post-setup">
+    <tstamp />
+
+    <!-- macros -->
+
+    <macrodef name="fail-if-blank">
+        <attribute name="name" />
+        <sequential >
+            <fail unless="@{name}">@{name} is not defined</fail>
+            <condition property="@{name}.isblank">
+                <equals arg1="" arg2="${@{name}}"/>
+            </condition>
+            <fail if="@{name}.isblank">@{name} is empty</fail>
+        </sequential>
+    </macrodef>
+    <macrodef name="backup-file-with-datestamp">
+        <attribute name="file"/>
+        <sequential >
+            <if>
+                <available file="@{file}"/>
+                <then>
+                    <copy tofile="@{file}.${DSTAMP}-${TSTAMP}.backup" overwrite="true">
+                        <fileset file="@{file}"/>
+                    </copy>
+                </then>
+            </if>
+        </sequential>
+    </macrodef>
+
+    <!-- main target -->
+    <target name="post-setup" depends="-load-defaults,check-props,ctl-config,modules-install">
+        <echo>Commander extension post-setup completed.</echo>
+    </target>
+    <target name="-load-defaults">
+        <fail-if-blank name="ctl.home"/>
+        <property file="${ctl.home}/lib/extensions/commander/properties/defaults.properties"/>
+    </target>
+    <target name="check-props">
+        <fail-if-blank name="ctl.home"/>
+        <fail-if-blank name="ctl.base"/>
+        <fail-if-blank name="framework.modules.dir"/>
+        <fail-if-blank name="client.nodeauthentication.classname"/>
+        <fail-if-blank name="cmdr.framework.centraldispatcher.classname"/>
+
+    </target>
+    <target name="modules-install">
+      <if>
+        <equals arg1="${framework.workbench.integration.enabled}" arg2="true"/>
+        <then>
+          <for param="jar">
+            <path>
+                <fileset dir="${ctl.home}/lib/extensions/commander/modules">
+                    <include name="*.jar"/>
+                </fileset>
+            </path>
+            <sequential>
+                <antcall target="installJar">
+                    <param name="moduleJar" value="@{jar}"/>
+                </antcall>
+            </sequential>
+          </for>
+        </then>
+      </if>
+    </target>
+
+    <target name="installJar" if="moduleJar">
+        <basename property="jarBase"
+                  file="${moduleJar}"
+                  suffix=".jar"/>
+        <mkdir dir="${framework.modules.dir}/${jarBase}"/>
+        <unjar src="${moduleJar}"
+               dest="${framework.modules.dir}/${jarBase}"/>
+    </target>
+
+    
+    <target name="ctl-config">
+      <if>
+        <equals arg1="${framework.workbench.integration.enabled}" arg2="true"/>
+        <then>
+            <!-- duplicate original -->
+            <backup-file-with-datestamp file="${ctl.base}/etc/framework.properties"/>
+
+            <!-- overwrite file -->
+            <copy tofile="${ctl.base}/etc/framework.properties" overwrite="true">
+            <filterchain>
+
+                <replaceregex flags="si"
+                              pattern="^framework\.workbench\.integration\.enabled *=(.*)$"
+                              replace="framework.workbench.integration.enabled = true"
+                    />
+
+                <!-- node authentication strategy -->
+                <replaceregex flags="si"
+                              pattern="^framework\.nodeauthentication\.classname *=(.*)$"
+                              replace="framework.nodeauthentication.classname = ${client.nodeauthentication.classname}"
+                    />
+                <!-- central dispatcher implementation -->
+                <replaceregex flags="si"
+                              pattern="^framework\.centraldispatcher\.classname *=(.*)$"
+                              replace="framework.centraldispatcher.classname = ${cmdr.framework.centraldispatcher.classname}"
+                    />
+            </filterchain>
+            <fileset file="${ctl.base}/etc/framework.properties.${DSTAMP}-${TSTAMP}.backup"/>
+        </copy>
+
+
+        <backup-file-with-datestamp file="${ctl.base}/etc/log4j.properties"/>
+
+        <!-- overwrite file -->
+        <copy tofile="${ctl.base}/etc/log4j.properties" overwrite="true">
+            <filterchain>
+
+                <replaceregex flags="si"
+                              pattern="^# *log4j\.logger\.com\.controltier\.log\.common *=(.*)$"
+                              replace="log4j.logger.com.controltier.log.common = INFO,CommonLog"/>
+            </filterchain>
+            <fileset file="${ctl.base}/etc/log4j.properties.${DSTAMP}-${TSTAMP}.backup"/>
+        </copy>
+        </then>
+      </if>
+
+    </target>
+
+</project>

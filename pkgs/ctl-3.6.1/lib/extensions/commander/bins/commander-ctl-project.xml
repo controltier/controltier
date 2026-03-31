@@ -1,0 +1,259 @@
+<?xml version="1.0"?>
+<!--            
+		Commander project setup to register node
+		Copyright 2002-2008 - ControlTier Software
+		$Revision: 10268 $
+  -->
+<project name="commander-ctl-project" default="execute">
+    <description>commander ctl-project command handler</description>
+    <taskdef name="resource-exists" classname="com.controltier.commander.tasks.resource.ResourceExists"/>
+    <taskdef name="resource-create" classname="com.controltier.commander.tasks.resource.ResourceCreate"/>
+
+   <!-- declare ant-contrib task defs-->
+   <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <macrodef name="fail-if-blank">
+        <attribute name="name" />
+        <sequential>
+            <condition property="@{name}.isblank">
+                <equals arg1="" arg2="${@{name}}"/>
+            </condition>
+            <fail if="@{name}.isblank">@{name} property value is blank</fail>
+        </sequential>
+    </macrodef>
+    
+    <property name="ctl.ctl-project"
+              location="${ctl.home}/lib/ant/controllers/ctl/projectsetupCmd.xml"/>
+
+    <target name="execute"
+            depends="-getopts,-call-ctl-project,-check-workbench-configured,-create-workbench-project,-register-node"/>
+
+
+    <target name="-call-ctl-project">
+        <echo level="warn">Beginning client setup ...</echo>
+	<echo level="warn">Running CTL project setup: ${ctl.ctl-project} ...</echo>
+        <ant antfile="${ctl.ctl-project}" inheritAll="true">
+            <property name="cmd.line"
+                      value="-name ${opts.project} -projectmoduledir ${opts.projectmoduledir} -packagedmoduledir ${opts.packagedmoduledir}"/>
+        </ant>
+	<echo level="warn">CTL project setup procedure completed.</echo>
+    </target>
+
+
+    <target name="-check-workbench-configured">
+        <condition property="workbench.configured">
+            <and>
+                <isset property="framework.server.url"/>
+                <isset property="framework.workbench.integration.enabled"/>
+                <equals arg1="${framework.workbench.integration.enabled}" arg2="true"/>
+            </and>
+        </condition>
+    </target>
+
+    <target name="-prepare-workbench-project" unless="workbench.configured">
+	   <echo>Skipping project creation on Workbench. Workbench integration is not enabled.</echo>
+	</target>
+
+    <target name="-create-workbench-project" if="workbench.configured" depends="-prepare-workbench-project">
+        <project-exists name="${opts.project}" resultproperty="project.exists"/>
+        <if>
+            <not>
+                <isset property="project.exists"/>
+            </not>
+            <then>
+                <if>
+                    <equals arg1="${framework.server.name}" arg2="${framework.node.name}"/>
+                    <then>
+                        <echo>Creating Workbench project '${opts.project}'. This may take several minutes ...</echo>
+                        <create-project
+                                name="${opts.project}"
+                                organization="${opts.project}"
+                                description=""/>
+                        <echo>Workbench project created.</echo>
+			<property name="project.exists" value="true"/>
+                    </then>
+                    <else>
+                        <echo level="error">********</echo>
+                        <echo level="error">Warning: Project creation on Workbench disallowed from this node.</echo>
+                        <echo level="error">Warning: Run this command on node '${framework.server.hostname}' to create the project.</echo>
+                        <echo level="error">********</echo>
+                    </else>
+                </if>
+            </then>
+        </if>
+    </target>
+
+    <target name="-register-node" if="project.exists">
+        <echo level="warn">Beginning node registration ...</echo>
+
+        <!-- setup the framework.node. info -->
+        <property file="${ctl.base}/etc/framework.properties"/>
+        <property name="node.type" value="${framework.node.type}"/>
+        <property name="node.name" value="${framework.node.name}"/>
+	<property name="node.hostname" value="${framework.node.hostname}"/>
+	<fail-if-blank name="node.name"/>
+	<fail-if-blank name="node.type"/>
+	<fail-if-blank name="node.hostname"/>
+        <if>
+            <isset property="opts.cygwin"/>
+            <then>
+                <!-- -cygwin option was set to register the node with os-family='cygwin' -->
+                <echo>Node OS Family is 'cygwin'</echo>
+                <property name="os.family" value="cygwin"/>
+            </then>
+            <else>
+                <osfamily property="os.family"/>
+            </else>
+        </if>
+        <echo level="info">Checking registration status for: &quot;${node.name}[${node.type}]&quot; ...</echo>
+        <resource-exists serverUrl="${framework.server.url}"
+                       depot="${opts.project}"
+                       resultproperty="node.isregistered"
+                       comment="${ant.project.name} checking existance of ${node.name}[${node.type}]">
+            <node name="${node.name}" type="${node.type}"/>
+        </resource-exists>
+        <switch value="${node.isregistered}">
+            <case value="0">
+                <echo level="warn">Workbench client host &quot;${node.name}[${node.type}]&quot; already registered, updating...</echo>
+
+		<get-properties 
+		    depot="${opts.project}"
+		    resultproperty="rs"
+		    comment="none"
+		    destdir="${framework.var.dir}/tmp"
+		    destfile="${opts.project}-node.properties">
+		  <context direction="internal" proximity="1"
+			   resourceName="${framework.node.name}" resourceType="${framework.node.type}"/>
+		</get-properties>
+		<property file="${framework.var.dir}/tmp/${opts.project}-node.properties"/>
+		<!-- Example properties properties and their values that will have been retrieved:
+		    entity.ctl-base=/Users/alexh/ctier/ctl
+		    entity.ctl-home=/Users/alexh/ctier/pkgs/ctl-1.4.10
+		    entity.ctl-username=alexh
+		    entity.description=ControlTier managed node.
+		    entity.hostname=strongbad
+		    entity.name=strongbad
+		    entity.os-arch=x86_64
+		    entity.os-family=unix
+		    entity.os-name=Mac OS X
+		    entity.os-version=10.6.2
+		    entity.tags=
+		    entity.type=Node
+		-->
+		<!-- set the following node metadata giving resource model data precedence -->
+		<property-default property="node.ctl-username" from="entity.ctl-username" default="${framework.ssh.user}" ignoremalformed="true"/>
+		<property-default property="node.description" from="entity.description" default="ControlTier managed node." ignoremalformed="true"/>
+		<property-default property="node.hostname" from="entity.hostname" default="${framework.node.hostname}" ignoremalformed="true"/>
+		<property-default property="node.tags" from="entity.tags" default="${framework.node.tags}" ignoremalformed="true"/>
+		<property-default property="node.os-family"  from="entity.os-family" default="${os.family}" ignoremalformed="true"/>
+		<property-default property="node.os-arch" from="entity.os-arch" default="${os.arch}" ignoremalformed="true"/>
+		<property-default property="node.os-name" from="entity.os-name" default="${os.name}" ignoremalformed="true"/>
+		<property-default property="node.os-version" from="entity.os-version" default="${os.version}" ignoremalformed="true"/>
+
+                <resource-maprefuri depot="${opts.project}" resultproperty="result" outputproperty="node.maprefuri" 
+				  comment="Checking existance of object">
+                  <resource name="${node.name}" type="${node.type}"/>
+                </resource-maprefuri>
+                <resource-update serverUrl="${framework.server.url}" depot="${opts.project}"
+                               resultproperty="result"
+                               comment="Node ${node.name}[${node.type}] updated by ${ant.project.name}">
+                    <node
+                        maprefUri="${node.maprefuri}"
+                           name="${node.name}"
+                            type="${node.type}"
+                            description="${node.description}"
+                            hostname="${node.hostname}"
+                            osfamily="${node.os-family}"
+                            osname="${node.os-name}"
+                            osversion="${node.os-version}"
+                            osarch="${node.os-arch}"
+                            ctlbase="${ctl.base}"
+                            ctlhome="${ctl.home}"
+                            ctlusername="${node.ctl-username}"
+			                tags="${node.tags}"
+                            />
+                </resource-update>
+            </case>
+            <case value="1">
+	      <!-- Defaults for a new node registration-->
+	      <property name="node.description" value="ControlTier managed node."/>
+	      <property name="node.os-family" value="${os.family}"/>
+	      <property name="node.os-arch" value="${os.arch}"/>
+	      <property name="node.os-name" value="${os.name}"/>
+	      <property name="node.os-version" value="${os.version}"/>
+	      <property name="node.ctl-username" value="${framework.ssh.user}"/>
+       
+                <echo level="warn">Registering ${node.name}[${node.type}] with ctl.base: ${ctl.base}, ctl.home: ${ctl.home} ...</echo>
+                <resource-create serverUrl="${framework.server.url}" depot="${opts.project}"
+                               resultproperty="result"
+                               comment="Registered ${node.name}[${node.type}] node from ${ant.project.name}">
+                    <node
+                            name="${node.name}"
+                            type="${node.type}"
+                            description="${node.description}"
+                            hostname="${node.hostname}"
+                            osfamily="${node.os-family}"
+                            osname="${node.os-name}"
+                            osversion="${node.os-version}"
+                            osarch="${node.os-arch}"
+                            ctlbase="${ctl.base}"
+                            ctlhome="${ctl.home}"
+                            ctlusername="${node.ctl-username}"
+                        />
+                </resource-create>
+                <echo message="Registered ${node.name}[${node.type}] node to the resource model at ${framework.server.url}"/>
+            </case>
+            <default>
+                <fail>Unrecognized result from server: ${result}</fail>
+            </default>
+        </switch>
+	<!--
+	**
+	** Install the Node resource
+	***
+	-->
+	<controller>
+	  <execute>
+	    <context resourceName="${node.name}" resourceType="${node.type}" project="${opts.project}"/>
+	    <command module="Module" name="resource-install"/>
+	    <arg line=""/>
+	  </execute>
+	</controller>
+
+        <echo level="warn">Completed client side project setup. Node ${node.name} registered in project: &quot;${opts.project}&quot;.</echo>
+
+    </target>
+    <!--
+        -getopts
+      -->
+    <target name="-getopts"
+            description="process opt args on command line">
+        <get-opts optsValue="${cmd.line}"
+                  failonerror="true"
+                  errorProperty="getopts.error"
+                  usageProperty="getopts.usage">
+            <opts>
+                <opt parameter="name"
+                     type="string"
+                     required="false"
+                     description="project project name"
+                     property="opts.project"/>
+                <opt parameter="packagedmoduledir"
+                     type="string"
+                     required="true"
+                     description="packaged module directory"
+                     property="opts.packagedmoduledir"/>
+                <opt parameter="projectmoduledir"
+                     type="string"
+                     required="true"
+                     description="project module directory"
+                     property="opts.projectmoduledir"/>
+                <opt parameter="cygwin"
+                     type="boolean"
+                     required="false"
+                     description="Node is using cygwin"
+                     property="opts.cygwin"/>
+            </opts>
+        </get-opts>
+    </target>
+</project>

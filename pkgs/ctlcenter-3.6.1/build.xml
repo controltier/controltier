@@ -1,0 +1,350 @@
+<project name="ctlcenter install" default="install">
+    <property name="ctlcenter.version" value="3.6.1"/>
+    <property name="commander.version" value="3.6.1"/>
+    <property name="ctl.version" value="3.6.1"/>
+    <property name="commander.jar" value="commander-${commander.version}.jar"/>
+    <property name="ctl.jar" value="ctl-${ctl.version}.jar"/>
+    <property name="jetty-ldap-loginmodule.jar" value="jetty-ldap-loginmodule.jar"/>
+    <property name="hsqldb.jar" value="hsqldb-1.8.0.7.jar"/>
+    <property name="ant.vers" value="1.8.1"/>
+    <property name="jetty.version" value="6.1.10"/>
+    <property name="jetty.zip" value="jetty-${jetty.version}.zip"/>
+    <property name="tables.sql" value="tables_hsqldb.sql"/>
+    <property name="templates.dir" value="${basedir}/templates"/>
+    <property name="server.ctlcenter.gui.appsmenu" value="false"/>
+
+
+    <target name="-verify-properties">
+        <condition property="props.available">
+            <available file="${basedir}/install.properties"/>
+        </condition>
+    </target>
+
+    <target name="load-properties" if="props.available">
+        <property file="install.properties"/>
+    </target>
+
+    <macrodef name="fail-if-blank">
+        <attribute name="name" />
+        <sequential >
+            <fail unless="@{name}">@{name} is not defined in install.properties</fail>
+            <condition property="@{name}.isblank">
+                <equals arg1="" arg2="${@{name}}"/>
+            </condition>
+            <fail if="@{name}.isblank">@{name} is empty in install.properties</fail>
+        </sequential>
+    </macrodef>
+    <macrodef name="fail-unless-dir">
+        <attribute name="name" />
+        <sequential >
+            <condition property="@{name}.isdir">
+                <available file="${@name}}" type="dir"/>
+            </condition>
+            <fail if="@{name}.isdir">@{name} is not a valid directory in install.properties</fail>
+        </sequential>
+    </macrodef>
+
+
+    <target name="check-properties">
+        <!-- check properties -->
+        <fail unless="ctl.home">ctl.home is not defined in install.properties</fail>
+        <fail unless="ctl.base">ctl.base is not defined in install.properties</fail>
+        <fail unless="install.ant.home">install.ant.home is not defined in install.properties</fail>
+        <fail unless="jetty.home">jetty.home is not defined in install.properties</fail>
+        <fail unless="ctlcenter.base.path">ctlcenter.base.path is not defined in install.properties</fail>
+        <fail unless="jetty.server.httpPort">jetty.server.httpPort is not defined in install.properties</fail>
+        <fail unless="grails.datasource.path">grails.datasource.pathis not defined in install.properties</fail>
+        <fail unless="quartz.datasource.path">quartz.datasource.path is not defined in install.properties</fail>
+        <fail-if-blank  name="ctl.home" />
+        <fail-if-blank  name="ctl.base" />
+        <fail-if-blank  name="install.ant.home" />
+        <fail-unless-dir name="ctl.home" />
+        <fail-unless-dir  name="ctl.base" />
+        <fail-unless-dir  name="install.ant.home" />
+        <fail-if-blank  name="jetty.home" />
+        <fail-if-blank  name="ctlcenter.base.path" />
+        <fail-if-blank  name="jetty.server.httpPort" />
+        <fail-if-blank  name="grails.datasource.path" />
+        <fail-if-blank  name="quartz.datasource.path" />
+        <fail-if-blank  name="default.username" />
+        <fail-if-blank  name="default.password" />
+
+        <pathconvert property="jetty.home.converted">
+            <path path="${jetty.home}"/>
+        </pathconvert>
+	<echo>jetty.home after path conversion: '${jetty.home.converted}'</echo>
+        <pathconvert property="ctlcenter.base.path.converted">
+            <path path="${ctlcenter.base.path}"/>
+        </pathconvert>
+        <pathconvert property="ctl.home.converted">
+            <path path="${ctl.home}"/>
+        </pathconvert>
+        <pathconvert property="ctl.base.converted">
+            <path path="${ctl.base}"/>
+        </pathconvert>
+        <pathconvert property="ctl.base.forwardslash" dirsep="/">
+            <path path="${ctl.base}"/>
+        </pathconvert>
+        <pathconvert property="install.ant.home.converted">
+            <path path="${install.ant.home}"/>
+        </pathconvert>
+
+        <condition property="is.windows">
+            <os family="windows"/>
+        </condition>
+
+    </target>
+
+
+    <target name="install" depends="-verify-properties,load-properties,check-properties,-os-specific,prepare-jetty">
+        <property name="ctlcenter.base" value="${jetty.home}/webapps/ctlcenter"/>
+
+        <mkdir dir="${ctlcenter.base}"/>
+        <mkdir dir="${ctlcenter.base.path}"/>
+
+        <unzip dest="${ctlcenter.base}" src="${basedir}/ctlcenter-${ctlcenter.version}.war"/>
+
+        <!-- copy jetty-ldap-loginmodule.jar into jetty lib -->
+        <copy tofile="${jetty.home}/lib/${jetty-ldap-loginmodule.jar}" overwrite="true">
+            <fileset file="${basedir}/${jetty-ldap-loginmodule.jar}"/>
+        </copy>
+
+        <!-- forwardslash version used by ProductionDataSource.groovy.template -->
+        <pathconvert property="grails.datasource.forwardslash" dirsep="/">
+            <path path="${grails.datasource.path}"/>
+        </pathconvert>
+        
+	<!-- copy in jetty-web.xml -->
+	<property name="ctlcenter.jdbc.connection.url" 
+		  value="jdbc:hsqldb:file:${grails.datasource.forwardslash}"/>
+	<property name="ctlcenter.jdbc.connection.username" value="sa"/>
+	<property name="ctlcenter.jdbc.connection.password" value=""/>
+        <copy tofile="${ctlcenter.base}/WEB-INF/jetty-web.xml" overwrite="true">
+            <filterchain >
+            <expandproperties />
+            </filterchain>
+            <fileset file="${templates.dir}/jetty-web.xml.template"/>
+        </copy>
+
+	<!-- copy in BirtConfig.properties -->
+	<property name="ctlcenter.log.dir" value="${jetty.home}/logs"/>
+	<mkdir dir="${ctlcenter.log.dir}"/>
+        <copy tofile="${ctlcenter.base}/WEB-INF/classes/BirtConfig.properties" overwrite="true">
+            <filterchain >
+            <expandproperties />
+            </filterchain>
+            <fileset file="${templates.dir}/BirtConfig.properties.template"/>
+        </copy>
+	<pathconvert property="birt.examples.dir" dirsep="/">
+            <path path="${ctlcenter.base}/birt-reports/examples"/>
+        </pathconvert>
+	
+	<!-- copy in log4j.properties -->
+	<copy file="${templates.dir}/log4j.properties.template" tofile="${ctlcenter.base}/WEB-INF/classes/log4j.properties"/>
+
+	<echo>Generating ctlcenter configuration file ...</echo>
+        <echo file="${ctlcenter.base.path}/ctlcenter-config.properties">ctl.base=${ctl.base.forwardslash}
+#loglevel.default is the default log level for jobs: ERR,WARN,INFO,VERBOSE,DEBUG
+loglevel.default=INFO
+
+#rss.enabled if set to true enables RSS feeds that are public (non-authenticated)
+rss.enabled=true
+grails.serverURL=http://${jetty.server.hostname}:${jetty.server.httpPort}/ctlcenter
+reportservice.log4j.port=${reportservice.port}
+ctlcenter.birt.rptdesign.dir=${birt.examples.dir}
+dataSource.dbCreate = update
+dataSource.url = jdbc:hsqldb:file:${grails.datasource.forwardslash};shutdown=true
+ctlcenter.gui.appsmenu=${server.ctlcenter.gui.appsmenu}
+
+#
+#Map ctlcenter actions to allowed roles
+# mappedRoles.X=A,B,C
+# means allow X to users in role A, B or C
+#
+mappedRoles.admin=admin
+mappedRoles.user_admin=admin
+mappedRoles.workflow_read=user
+mappedRoles.workflow_create=user
+mappedRoles.workflow_update=user
+mappedRoles.workflow_delete=user
+mappedRoles.workflow_kill=user
+mappedRoles.workflow_run=user
+mappedRoles.events_read=user
+mappedRoles.events_create=user
+mappedRoles.events_update=user
+mappedRoles.events_delete=user
+mappedRoles.resources_read=user
+mappedRoles.resources_create=user
+mappedRoles.resources_update=user
+mappedRoles.resources_delete=user
+#special role for viewing jobs unauthorized to run
+mappedRoles.job_view_unauthorized=ct_job_view_unauthorized
+</echo>
+
+        <!-- install new jaaslogin.properties file -->
+        <copy file="${templates.dir}/jaaslogin.properties.template"
+              tofile="${ctlcenter.base}/WEB-INF/jaaslogin.properties"
+              overwrite="true"
+              filtering="true">
+            <filterset>
+                <filter token="default.username" value="${default.username}"/>
+                <filter token="default.password" value="${default.password}"/>
+            </filterset>
+        </copy>
+
+        <!-- remove default ant.jar included in war -->
+        <delete file="${ctlcenter.base}/WEB-INF/lib/ant.jar" />
+
+        <!-- copy ctl and commander jars into ctlcenter lib dir -->
+        <copy file="${ctl.home}/pkgs/apache-ant-${ant.vers}/lib/ctl.jar" tofile="${ctlcenter.base}/WEB-INF/lib/${ctl.jar}" overwrite="true"/>
+        <copy file="${ctl.home}/lib/extensions/commander/jars/commander.jar" tofile="${ctlcenter.base}/WEB-INF/lib/${commander.jar}" overwrite="true"/>
+        <copy todir="${ctlcenter.base}/WEB-INF/lib/" overwrite="true">
+            <fileset dir="${ctl.home}/lib/extensions/commander/jars/"  >
+                <include  name="ctier-common-*.jar"/>
+            </fileset>
+        </copy>
+
+        <mkdir dir="${grails.datasource.path}"/>
+
+        <pathconvert property="hsqldb.jar.converted">
+            <path path="${ctlcenter.base}/WEB-INF/lib/${hsqldb.jar}"/>
+        </pathconvert>
+
+        <pathconvert property="jaas.properties.converted">
+            <path path="${jetty.home}/webapps/ctlcenter/WEB-INF/jaaslogin.properties"/>
+        </pathconvert>
+
+        <pathconvert property="log4j.custom.converted">
+            <path path="${jetty.home}/webapps/ctlcenter/WEB-INF/classes/log4j.properties"/>
+        </pathconvert>
+
+        <echo>---------------------------
+To view the application go to this URL:
+
+  http://${jetty.server.hostname}:${jetty.server.httpPort}/ctlcenter</echo>
+
+    </target>
+
+    <target name="-check-jetty">
+      <available type="dir" file="${jetty.home}" property="jetty.installed"/>
+      <fail message="Jetty not installed in '${jetty.home}' and no Jetty zip exists in this distribution: ${basedir}/${jetty.zip}">
+	<condition>
+	  <and>
+	    <not><available file="${basedir}/${jetty.zip}"/></not>
+	    <not><isset property="jetty.installed"/></not>
+	  </and>
+	</condition>
+      </fail>
+    </target>
+
+    <target name="prepare-jetty" depends="-check-jetty" unless="jetty.installed">
+        <unzip dest="${basedir}" src="${basedir}/${jetty.zip}"/>
+        <move file="${basedir}/jetty-${jetty.version}" tofile="${jetty.home}"/>
+
+        <!-- disable jetty admin -->
+        <!--<move file="${jetty.home}/etc/admin.xml" tofile="${jetty.home}/etc/admin.xml.disabled"/>-->
+
+        <pathconvert property="log4j.builtin.converted">
+            <path path="${jetty.home}/resources/log4j.properties"/>
+        </pathconvert>
+
+        <!-- update log4j.properties in jetty resources -->
+        <!-- duplicate original -->
+        <copy tofile="${jetty.home}/resources/log4j.properties.orig" overwrite="true">
+            <fileset file="${jetty.home}/resources/log4j.properties"/>
+        </copy>
+
+        <!-- overwrite file -->
+        <copy tofile="${jetty.home}/resources/log4j.properties" overwrite="true">
+            <filterchain >
+                <replaceregex flags="si"
+                              pattern="^log4j\.rootLogger *=(.*)$"
+                              replace="log4j.rootLogger = ERROR, stdout"/>
+                <replaceregex flags="si"
+                              pattern="^log4j\.org\.apache\.jasper *=(.*)$"
+                              replace="log4j.org.apache.jasper = ERROR" />
+            </filterchain>
+            <fileset file="${jetty.home}/resources/log4j.properties.orig"/>
+        </copy>
+
+
+
+        <mkdir dir="${jetty.home}/bin" />
+        <!-- copy start scripts -->
+        <copy tofile="${jetty.home}/bin/start-ctlcenter.sh" overwrite="true">
+            <filterchain >
+                <expandproperties />
+            </filterchain>
+            <fileset file="${templates.dir}/start.sh.template"/>
+        </copy>
+        <chmod file="${jetty.home}/bin/start-ctlcenter.sh" perm="ugo+rx"/>
+        <copy tofile="${jetty.home}/bin/start-ctlcenter.bat" overwrite="true">
+            <filterchain >
+                <expandproperties />
+            </filterchain>
+            <fileset file="${templates.dir}/start.bat.template"/>
+        </copy>
+        <chmod file="${jetty.home}/bin/start-ctlcenter.bat" perm="ugo+rx"/>
+
+        <!-- copy stop scripts -->
+        <copy tofile="${jetty.home}/bin/stop-ctlcenter.sh" overwrite="true">
+            <filterchain >
+                <expandproperties />
+            </filterchain>
+            <fileset file="${templates.dir}/stop.sh.template"/>
+        </copy>
+        <chmod file="${jetty.home}/bin/stop-ctlcenter.sh" perm="ugo+rx"/>
+        <copy tofile="${jetty.home}/bin/stop-ctlcenter.bat" overwrite="true">
+            <filterchain >
+                <expandproperties />
+            </filterchain>
+            <fileset file="${templates.dir}/stop.bat.template"/>
+        </copy>
+        <chmod file="${jetty.home}/bin/stop-ctlcenter.bat" perm="ugo+rx"/>
+
+        <echo>---------------------------
+Jetty has been installed at ${jetty.home.converted}.
+---------------------------
+Optional configuration files:
+
+  Usernames, passwords, and user roles:
+
+    ${jaas.properties.converted}
+
+  Logging:
+
+    ${log4j.builtin.converted}
+    ${log4j.custom.converted}
+
+---------------------------
+To start ctlcenter, execute:
+
+  ${start.script.converted}
+
+To stop ctlcenter, execute:
+
+  ${stop.script.converted}
+
+---------------------------
+</echo>
+    </target>
+
+
+    <target name="-os-specific" depends="-set-props-win,-set-props-unix"/>
+    <target name="-set-props-win" if="is.windows">
+        <pathconvert property="start.script.converted">
+            <path path="${jetty.home}/bin/start-ctlcenter.bat"/>
+        </pathconvert>
+        <pathconvert property="stop.script.converted">
+            <path path="${jetty.home}/bin/stop-ctlcenter.bat"/>
+        </pathconvert>
+    </target>
+    <target name="-set-props-unix" unless="is.windows">
+        <pathconvert property="start.script.converted">
+            <path path="${jetty.home}/bin/start-ctlcenter.sh"/>
+        </pathconvert>
+        <pathconvert property="stop.script.converted">
+            <path path="${jetty.home}/bin/stop-ctlcenter.sh"/>
+        </pathconvert>
+    </target>
+</project>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+    Command Module:   @command.controller@
+    Command Name:     @command.name@
+    Command Template: @command.template@
+    Description:      @command.doc@
+    Author:           @command.author@
+    Created:          @command.create.date@
+-->
+<project name="@command.name@" default="execute">
+
+    <property name="command.name" value="@command.name@"/>
+    <import file="${module.dir}/lib/command.xml"/>
+
+    <target name="-execute"
+        description="Executes command handler.">
+        <shellscript shell="${@command.execution-string@}"
+            failonerror="true">
+            <env key="RESOURCE_NAME" value="${context.name}"/>
+            <env key="RESOURCE_TYPE" value="${context.type}"/>
+            <env key="RESOURCE_PROJECT" value="${context.project}"/>
+            <env key="RESOURCE_INSTANCE_DIR" value="${resource.dir}"/>
+            <env key="RESOURCE_PROPERTIES_FILE" value="${resource.properties.file}"/>
+      ${@command.argument-string@}
+        </shellscript>
+    </target>
+
+</project>

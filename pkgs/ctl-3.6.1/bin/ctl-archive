@@ -1,0 +1,55 @@
+#!/bin/sh
+
+# $RCSfile$
+# $Revision: 1084 $
+
+
+errorMsg() {
+   echo "$*" 1>&2
+}
+log () {
+        echo ${1}: ${2}
+}
+#
+# This hack checks if this shell script was called within (most probably) a cygwin context
+# during an ssh to a windows box and if so, to actually exec the .bat batch file instead.
+#
+if [ -n "$OS" -a "$OS" = "Windows_NT" ]
+then
+   exec cmd.exe /C $CTL_HOME/bin/ctl-archive.bat "$@"
+fi
+
+
+if [ "${CTL_BASE}X" = "X" ]
+then
+   errorMsg "CTL_BASE not set"
+   exit 1
+fi
+
+if [ ! -r $CTL_BASE/etc/profile ]; then
+   errorMsg "Unable to source $CTL_BASE/etc/profile"
+   exit 1
+fi
+
+. $CTL_BASE/etc/profile
+
+
+
+if  [ ! -d $ANT_HOME ]
+then
+    errorMsg ERROR "\$ANT_HOME not configured or non-existent."
+    exit 1
+fi
+
+
+
+cp=$CTL_HOME/classes:$ANT_HOME/lib/ant.jar:$ANT_HOME/lib/ant-launcher.jar:$ANT_HOME/lib/regexp-1.5.jar:$ANT_HOME/lib/ant-apache-regexp.jar
+#
+# Launch the cmdline tool
+#
+exec $JAVA_HOME/bin/java -classpath $cp \
+     -Duser.java_home=$JAVA_HOME \
+     -Dctl.base=$CTL_BASE \
+     -Dctl.home=$CTL_HOME \
+     -Dant.home=$ANT_HOME \
+     launcher.CtlArchiveLauncher "$@"

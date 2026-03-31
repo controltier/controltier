@@ -1,0 +1,153 @@
+<?xml version="1.0"?>
+<!--            
+This is the default buildfile used by the ctl-project command.		
+Copyright 2002-2005 - ControlTier Software
+$Revision: 2179 $
+-->
+<project name="projectsetupCmd" default="execute">
+    <description>ctl-project command handler</description>
+
+    <taskdef resource="net/sf/antcontrib/antlib.xml">
+        <classpath>
+            <pathelement location="${ant.home}/lib/ant-contrib-1.0b1.jar"/>
+        </classpath>
+    </taskdef>
+    <taskdef resource="com/controltier/ctl/tasks/taskdef.properties">
+        <classpath>
+            <pathelement location="${ant.home}/lib/ctl.jar"/>
+        </classpath>
+    </taskdef>
+
+    <!--
+    ** Target: execute
+    ** Default target for the build
+    -->
+    <target name="execute"
+            depends="-pre-execute,-execute,-post-execute"/>
+
+    <target name="-pre-execute" depends="-post-opts">
+        <echo level="info">Beginning ${opts.project} project post-installation build: ${ant.project.name}...</echo>
+    </target>
+
+
+    <target name="-post-execute">
+        <echo level="info">${ant.project.name} completed successfully for project: ${opts.project}</echo>
+    </target>
+
+    <target name="-execute" depends="modules.fromDir,modules.fromJar">
+        <mkdir dir="${ctl.base}/projects/${opts.project}/etc"/>
+	<property name="project.name" value="${opts.project}"/>
+	<copy file="${ctl.base}/etc/project.properties"
+	      tofile="${ctl.base}/projects/${opts.project}/etc/project.properties"
+	      filtering="true">
+	  <filterchain>
+	    <expandproperties/>
+	  </filterchain>
+	</copy>
+
+        <if>
+          <not>
+            <available file="${ctl.base}/projects/${opts.project}/etc/${framework.resources.file.name}"/>
+          </not>
+          <then>
+            <property file="${ctl.base}/etc/node.properties"/>
+            <echo file="${ctl.base}/projects/${opts.project}/etc/${framework.resources.file.name}">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE project PUBLIC "-//ControlTier Software Inc.//DTD Project Document 1.0//EN" "project.dtd"&gt;
+              
+&lt;project&gt;
+  &lt;node type="${node.type}" name="${node.name}" description="Default framework node (generated from $$CTL_BASE/etc/node.properties)" tags="" ctlBase="${ctl.base}" ctlHome="${ctl.home}" ctlUsername="${user.name}" osFamily="${node.os-family}" osName="${node.os-name}" osArch="${node.os-arch}" osVersion="${node.os-version}" hostname="${node.hostname}"/&gt;
+&lt;/project&gt;
+            </echo>
+          </then>
+        </if>
+    </target>
+
+    <!--
+        ** Target: modules.fromDir - Copy the extracted modules which will appear as
+        ** subdirectories of ${opts.packagedmoduledir} to the project library dir:
+        ** ${opts.projectmoduledir}.
+        ** This target's unless dependendy ensures that the copy will not attemp
+        ** to copy on top of itself.
+    -->
+    <target name="modules.fromDir" unless="fromdirSameAsDestdir">
+        <copy todir="${opts.projectmoduledir}" overwrite="false" verbose="true" preservelastmodified="true">
+            <fileset dir="${opts.packagedmoduledir}">
+                <include name="Module/**"/>
+                <exclude name="*.jar"/>
+            </fileset>
+        </copy>
+    </target>
+
+
+    <target name="modules.fromJar" unless="fromdirSameAsDestdir">
+        <for param="jar">
+            <path>
+                <fileset dir="${opts.packagedmoduledir}">
+                    <include name="Module*.jar"/>
+                </fileset>
+            </path>
+            <sequential>
+                <antcall target="installJar">
+                    <param name="moduleJar" value="@{jar}"/>
+                </antcall>
+            </sequential>
+        </for>
+        <echo level="info">Bootstrapped modules library directory from: ${opts.packagedmoduledir}</echo>
+    </target>
+
+
+    <target name="installJar" if="moduleJar">
+        <echo level="info">Installing jar: ${moduleJar} to: ${opts.projectmoduledir}</echo>
+        <basename property="jarBase"
+                  file="${moduleJar}"
+                  suffix=".jar"/>
+        <mkdir dir="${opts.projectmoduledir}/${jarBase}"/>
+        <unjar src="${moduleJar}" overwrite="true"
+               dest="${opts.projectmoduledir}/${jarBase}"/>
+    </target>
+
+    <!--
+        ** Target: -post-opts
+        ** Process the results of the parsed command line parameters.
+    -->
+    <target name="-post-opts" depends="-getopts">
+        <!--
+          ** Compare the fromDir and the projectmoduledir. If they are the
+          ** same set a flag.
+        -->
+        <condition property="fromdirSameAsDestdir">
+            <equals arg1="${opts.projectmoduledir}" arg2="${opts.packagedmoduledir}"/>
+        </condition>
+    </target>
+
+
+    <!--
+        ** Target: -getopts
+        ** Parse the cmd.line property value for command line parameters.
+    -->
+    <target name="-getopts"
+            description="process opt args on command line">
+        <get-opts optsValue="${cmd.line}"
+                  failonerror="true"
+                  errorProperty="getopts.error"
+                  usageProperty="getopts.usage">
+            <opts>
+                <opt parameter="name"
+                     type="string"
+                     required="true"
+                     description="project project name"
+                     property="opts.project"/>
+                <opt parameter="projectmoduledir"
+                     type="string"
+                     required="true"
+                     description="project module directory"
+                     property="opts.projectmoduledir"/>
+                <opt parameter="packagedmoduledir"
+                     type="string"
+                     required="true"
+                     description="packaged module directory"
+                     property="opts.packagedmoduledir"/>
+            </opts>
+        </get-opts>
+    </target>
+</project>

@@ -1,0 +1,136 @@
+<project name="ctlcenter" default="dist">
+  <!--
+  **
+  ** Call build with -Djetty.archive.available=true to avoid jetty being included in the dist
+  **
+  -->
+    <property file="application.properties"/>
+    <property file="build.properties"/>
+    <property name="proj.name" value="${app.name}"/>
+    <property name="proj.vers" value="${app.version}"/>
+    <property name="target.dir" value="${basedir}/target"/>
+    <property name="dist.dir" value="${basedir}/target/${proj.name}-${proj.vers}"/>
+    <property name="dist.zip" value="${basedir}/target/${proj.name}-${proj.vers}.zip"/>
+    <!--<property name="command.jar" value="commander-3.0.1-BETA.jar"/>-->
+    <!--<property name="ctl.jar" value="ctl-1.3.1-BETA.jar"/>-->
+    <property name="jetty.version" value="6.1.4"/>
+    <property name="jetty.zip" value="jetty-${jetty.version}.zip"/>
+    <property name="install.txt" value="INSTALL.txt"/>
+    <property name="etc.dir" value="${basedir}/etc"/>
+    <property name="builder.props.template" value="${basedir}/etc/builder.properties.template"/>
+    <property name="repo.baseUrl" value="file:/Users/mlei/src/controltier/localrepo"/>
+    <!--
+	** Access repo via SSH tunnel:
+	** ssh -L 9080:localhost:80 dev01.controltier.com
+	** ...then:
+    <property name="repo.baseUrl" value="http://localhost:9080/~ctier/repo"/>
+    -->
+    <target name="-checkversion">
+        <condition property="version.properties.available">
+            <and>
+                <isset property="version.properties"/>
+                <available file="${version.properties}" type="file"/>
+            </and>
+        </condition>
+    </target>
+    <target name="-getversion" if="version.properties.available">
+        <property file="${version.properties}"/>
+    </target>
+    <target name="config" description="update build number in app messages.properties" depends="-checkversion,-getversion">
+        <tstamp/>
+        <property name="version.build" value="${DSTAMP}"/>
+        <property name="version.number" value="${proj.vers}"/>
+        <property name="version.ident" value="${proj.vers}.${DSTAMP}"/>
+        <echo>build ident: ${version.ident}</echo>
+
+        <copy file="${basedir}/grails-app/i18n/messages.properties" tofile="${basedir}/grails-app/i18n/messages.properties.orig" overwrite="true"/>
+        <copy file="${basedir}/grails-app/i18n/messages.properties.orig" tofile="${basedir}/grails-app/i18n/messages.properties" overwrite="true" filtering="true">
+            <filterchain >
+                <replaceregex flags="si" pattern="^${proj.name}\.build\.num\s*=\s*(.*)$" replace="${proj.name}.build.num = ${version.build}" />
+	        </filterchain>
+        </copy>
+    </target>
+
+    <target name="dist" depends="clean,config,war,jetty-ldap-module-jar,prepare,make-zip">
+        <copy file="${builder.props.template}" filtering="true" overwrite="true"
+              tofile="${target.dir}/builder.properties">
+            <filterset>
+                <filter token="default.classname" value="Jobcenter_zip"/>
+                <filter token="default.description" value="Installer for Jobcenter"/>
+                <filter token="default.package-base" value="${proj.name}"/>
+                <filter token="default.package-filetype" value="zip"/>
+                <filter token="default.package-release" value="1"/>
+                <filter token="default.package-version" value="${proj.vers}"/>
+            </filterset>
+        </copy>
+    </target>
+
+    <target name="prepare" depends="-download-jetty">
+        <mkdir dir="${dist.dir}"/>
+        <copy file="target/${proj.name}-${proj.vers}.war" todir="${dist.dir}"/>
+        <copy file="target/jetty-ldap-loginmodule.jar" todir="${dist.dir}"/>
+        <copy file="${basedir}/${install.txt}" todir="${dist.dir}"/>
+        <copy todir="${dist.dir}">
+            <fileset dir="${etc.dir}">
+                <include name="**/*"/>
+            </fileset>
+        </copy>
+        <move file="${dist.dir}/install.xml" tofile="${dist.dir}/build.xml"/>
+        <move file="${dist.dir}/install.properties.template" tofile="${dist.dir}/install.properties"/>
+        <delete  file="${dist.dir}/builder.properties.template" />
+    </target>
+
+    <target name="-check-jetty">
+        <condition property="jetty.archive.available">
+            <available file="${basedir}/${jetty.zip}"/>
+        </condition>
+    </target>
+
+    <target name="-download-jetty" unless="jetty.archive.available" depends="-check-jetty">
+      <echo>DEBUG: acquiring jetty dependency: ${jetty.zip} ...</echo>
+        <!-- acquire jetty dependency if it doesn't exist -->
+        <get src="${repo.baseUrl}/jetty/zips/${jetty.zip}" dest="${basedir}/${jetty.zip}"/>
+	<!-- copy the jetty dist into the zip -->
+        <copy file="${basedir}/${jetty.zip}" todir="${dist.dir}"/>
+    </target>
+
+    <target name="make-zip">
+        <zip basedir="${basedir}/target" zipfile="${dist.zip}" >
+            <include name="${proj.name}-${proj.vers}/**"/>
+        </zip>
+    </target>
+
+    <target name="test">
+        <exec executable="grails" failonerror="true">
+            <arg line="test-app"/>
+        </exec>
+    </target>
+
+    <target name="clean">
+        <exec executable="grails" failonerror="true">
+            <arg line="clean"/>
+        </exec>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <target name="war">
+        <!--<exec executable="grails">
+            <arg line=" upgrade - -force"/>
+        </exec>
+        -->
+        <exec executable="grails" failonerror="true">
+            <arg line=" prod war"/>
+        </exec>
+    </target>
+    <target name="jetty-ldap-module-jar">
+        <!--construct jar with JettyCachingLdapLoginModule class -->
+        <!-- extract class from war -->
+        <mkdir dir="${basedir}/target/extracted"/>
+        <unjar src="target/${proj.name}-${proj.vers}.war" dest="${basedir}/target/extracted">
+        <patternset>
+        	<include name="WEB-INF/classes/com/controltier/ctl/webad/jaas/JettyCachingLdapLoginModule*"/>
+        </patternset>
+        </unjar>
+        <jar basedir="${basedir}/target/extracted/WEB-INF/classes" destfile="${basedir}/target/jetty-ldap-loginmodule.jar" />
+    </target>
+</project>

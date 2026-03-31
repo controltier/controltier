@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!--
+command.xml: Defines the standard set of targets that comprise the lifecycle of a command handler.
+-->
+<project default="execute">
+   <import file="${modules.dir}/Module/lib/command.xml"/>
+</project>

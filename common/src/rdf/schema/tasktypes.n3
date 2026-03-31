@@ -1,0 +1,150 @@
+#
+#--------------------------------------------------------------------------
+# Tasks schema
+# 
+# $Id: tasktypes.n3 7769 2008-02-07 00:50:23Z gschueler $
+#--------------------------------------------------------------------------
+
+@prefix d:  <http://www.opendepo.org/DepOnt#> .
+@prefix t:  <http://www.opendepo.org/DepOnt/System/Tasks#> .
+@prefix dsys:  <http://www.opendepo.org/DepOnt/System#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix protege: <http://protege.stanford.edu/system#>.
+@prefix :        <#> .
+
+t:Task rdf:type rdfs:Class;
+    rdfs:label "Task";
+    rdfs:comment "A Task to be scheduled";
+    d:order t:Task;
+    rdfs:subClassOf dsys:Object.
+    
+t:task-target rdf:type rdf:Property;
+    rdfs:label "task-target";
+    rdfs:comment "Main target entity of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdf:Resource.
+    
+t:task-lock rdf:type rdf:Property;
+    rdfs:label "task-lock";
+    rdfs:comment "lock status of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdfs:Literal.
+
+t:task-status rdf:type rdf:Property;
+    rdfs:label "task-status";
+    rdfs:comment "status of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdfs:Literal.
+
+t:task-priority rdf:type rdf:Property;
+    rdfs:label "task-lock";
+    rdfs:comment "lock status of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdfs:Literal.
+    
+t:task-events rdf:type rdf:Property;
+    rdfs:label "task-events";
+    rdfs:comment "Events of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdf:Seq.
+    
+t:task-creation-date rdf:type rdf:Property;
+    rdfs:label "task-creation-date";
+    rdfs:comment "Creation date of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdfs:Literal.
+    
+t:task-status-change-date rdf:type rdf:Property;
+    rdfs:label "task-status-change-date";
+    rdfs:comment "Last status change date of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdfs:Literal.
+
+t:task-log-message rdf:type rdf:Property;
+    rdfs:label "task-log-message";
+    rdfs:comment "Log message of a task";
+    rdfs:domain t:Task;
+    rdfs:range rdfs:Literal.
+        
+#####
+# Special task sub-types.
+#####
+
+t:C1Task rdf:type rdfs:Class;
+    rdfs:label "C1Task";
+    rdfs:comment "Client 1 subtype of Task";
+    d:order t:Task;
+    rdfs:subClassOf t:Task.
+#####
+# Special events
+#####
+
+    
+t:Event rdf:type rdfs:Class;
+    rdfs:label "Event";
+    rdfs:comment "An event scheduled as part of a Task";
+    rdfs:subClassOf dsys:Object.
+
+t:ModelChangeEvent rdf:type rdfs:Class;
+    rdfs:label "ModelChangeEvent";
+    rdfs:comment "An event that alters the model";
+    rdfs:subClassOf t:Event.
+    
+t:change-statement rdf:type rdf:Property;
+    rdfs:label "change-statement";
+    rdfs:comment "Reified statement of this event";
+    rdfs:domain t:ModelChangeEvent;
+    rdfs:range rdfs:Statement.
+    
+t:change-operation rdf:type rdf:Property;
+    rdfs:label "change-operation";
+    rdfs:comment "Kind of operation of this ModelChangeEvent";
+    rdfs:domain t:ModelChangeEvent;
+    rdfs:range t:ModelChangeOp.
+    
+t:ModelChangeOp rdf:type rdfs:Class;
+    rdfs:label "ModelChangeOp";
+    rdfs:comment "Enumerative class of kinds of operations.";
+    rdfs:subClassOf rdf:Resource.
+
+t:ModelAddOp rdf:type t:ModelChangeOp;
+    rdfs:label "ModelAddOp";
+    rdfs:comment "An Add operation".
+
+t:ModelRemoveOp rdf:type t:ModelChangeOp;
+    rdfs:label "ModelRemoveOp";
+    rdfs:comment "A Remove operation".
+    
+t:ModelAlterOp rdf:type t:ModelChangeOp;
+    rdfs:label "ModelAlterOp";
+    rdfs:comment "An Alter operation".
+    
+t:change-alter-object rdf:type rdf:Property;
+    rdfs:label "change-alter-object";
+    rdfs:comment "The new Object for a Statement modified with an Alter change.";
+    rdfs:domain t:ModelChangeEvent;
+    rdfs:range rdf:Resource.
+
+    
+#####
+# Commander event
+#####
+
+    
+t:CommanderExecuteEvent rdf:type rdfs:Class;
+    rdfs:label "CommanderExecuteEvent";
+    rdfs:comment "An event that executes a commander command";
+    rdfs:subClassOf t:Event.
+    
+t:command-target rdf:type rdf:Property;
+    rdfs:label "command-target";
+    rdfs:comment "A Deployment entity that is a target of the command";
+    rdfs:domain t:CommanderExecuteEvent;
+    rdfs:range d:Deployment.
+    
+t:command-name rdf:type rdf:Property;
+    rdfs:label "command-name";
+    rdfs:comment "The name of a Command that will be executed";
+    rdfs:domain t:CommanderExecuteEvent;
+    rdfs:range rdf:Literal.

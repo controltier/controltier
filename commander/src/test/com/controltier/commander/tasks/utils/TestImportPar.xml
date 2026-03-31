@@ -1,0 +1,30 @@
+<!--
+  Tests the ImportPar class
+  -->
+<project name="TestModuleCreate" default="execute" basedir=".">
+
+    <taskdef name="import-par" classname="com.controltier.commander.tasks.utils.ImportPar"/>
+
+    <taskdef resource="net/sf/antcontrib/antcontrib.properties"/>
+
+    <property name="project.name" value="HomeNet"/>
+    <property name="par.file" value="/Users/greg/devel/antdepo/scratch/Margarine-1.par"/>
+    <property name="par.overwrite" value="false"/>
+
+    <property name="server.url" value="http://localhost:8080/itnav"/>
+    <target name="execute">
+        <echo>par:   ${par.file}</echo>
+        <import-par
+            serverUrl="${server.url}"
+            project="${project.name}"
+            comment="created via ant-task"
+            parFile="${par.file}"
+            overwrite="${par.overwrite}"
+            resultproperty="res">
+
+        </import-par>
+        <echo>
+            import-par returned: ${res}
+        </echo>
+    </target>
+</project>
